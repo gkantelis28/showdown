@@ -1,0 +1,60 @@
+# VGC 2026 Regulation M-B (Pokemon Champions) team.
+# Showdown format id: gen9championsvgc2026regmb
+# EV spreads use Pokemon Champions' training system (low per-stat totals),
+# not the classic 508-EV system.
+# NOTE: not yet machine-validated - the pinned npm simulator predates this
+# format. Validate against a current Showdown checkout before laddering.
+
+Garchomp @ Choice Scarf
+Ability: Rough Skin
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Earthquake
+- Rock Slide
+- Dragon Claw
+- Stomping Tantrum
+
+Venusaur @ Life Orb
+Ability: Chlorophyll
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Sludge Bomb
+- Solar Beam
+- Earth Power
+- Protect
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+EVs: 32 HP / 24 Def / 8 SpD / 2 Spe
+Impish Nature
+- Fake Out
+- Flare Blitz
+- Throat Chop
+- Parting Shot
+
+Charizard-Mega-Y @ Charizardite Y
+Ability: Drought
+EVs: 30 HP / 30 Def / 1 SpA / 5 Spe
+Modest Nature
+- Heat Wave
+- Weather Ball
+- Protect
+- Helping Hand
+
+Toxapex @ Leftovers
+Ability: Regenerator
+EVs: 32 HP / 14 Def / 20 SpD
+Impish Nature
+- Infestation
+- Toxic
+- Wide Guard
+- Baneful Bunker
+
+Annihilape @ Focus Sash
+Ability: Defiant
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Close Combat
+- Phantom Force
+- Rock Tomb
+- Protect
