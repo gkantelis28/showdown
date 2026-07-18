@@ -29,6 +29,7 @@ async def main() -> None:
         battle_format=BATTLE_FORMAT,
         team=team,
         server_configuration=LocalhostServerConfiguration,
+        accept_open_team_sheet=True,
     )
     agent = TrainedAgentPlayer(model_path=args.model_path, **kwargs)
     opponent = SCRIPTED_OPPONENTS[args.opponent](**kwargs)

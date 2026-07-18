@@ -2,8 +2,8 @@
 # Showdown format id: gen9championsvgc2026regmb
 # EV spreads use Pokemon Champions' training system (low per-stat totals),
 # not the classic 508-EV system.
-# NOTE: not yet machine-validated - the pinned npm simulator predates this
-# format. Validate against a current Showdown checkout before laddering.
+# Validated with `pokemon-showdown validate-team gen9championsvgc2026regmb`
+# on a July 2026 master checkout.
 
 Garchomp @ Choice Scarf
 Ability: Rough Skin

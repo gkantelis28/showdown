@@ -33,6 +33,7 @@ def build_opponent(name: str, snapshot: str | None, team: str) -> Player:
         battle_format=BATTLE_FORMAT,
         team=team,
         server_configuration=LocalhostServerConfiguration,
+        accept_open_team_sheet=True,
     )
     if name == "snapshot":
         if not snapshot:
@@ -46,6 +47,9 @@ def build_env(team: str, opponent: Player) -> ActionMasker:
         battle_format=BATTLE_FORMAT,
         team=team,
         server_configuration=LocalhostServerConfiguration,
+        # Reg M-B uses Open Team Sheets; accepting reveals the opponent's
+        # full team to the observation from turn 1.
+        accept_open_team_sheet=True,
         # Fall back to a random legal move on an illegal action instead of
         # raising: the per-slot action masks cannot express joint
         # constraints (both slots Terastallizing, or switching into the

@@ -35,6 +35,7 @@ async def main() -> None:
         battle_format=BATTLE_FORMAT,
         team=team,
         server_configuration=LocalhostServerConfiguration,
+        accept_open_team_sheet=True,
     )
 
     if args.ladder:

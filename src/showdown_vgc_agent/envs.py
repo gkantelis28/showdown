@@ -13,6 +13,7 @@ from poke_env.battle import (
     Weather,
 )
 from poke_env.environment.doubles_env import DoublesEnv
+from poke_env.player.battle_order import DoubleBattleOrder, SingleBattleOrder
 
 MAX_MOVES_PER_POKEMON = 4
 TEAM_SIZE = 6
@@ -159,6 +160,45 @@ class VGCDoublesEnv(DoublesEnv):
             agent: Box(low=low, high=high, dtype=np.float32)
             for agent in self.possible_agents
         }
+
+    @staticmethod
+    def action_to_order(
+        action: np.ndarray, battle: DoubleBattle, fake: bool = False, strict: bool = True
+    ):
+        # poke-env 0.15 mishandles teampreview on current Showdown servers
+        # in two ways: valid_orders only contains the 4 bench mons (the
+        # server marks the lead slots as active in the preview request), so
+        # legal picks of slots 1-2 get rejected; and its random fallback can
+        # then repeat an already-selected mon, producing a duplicate /team
+        # order that the server silently drops - deadlocking the battle.
+        # Convert teampreview actions ourselves, deduping deterministically.
+        if battle.teampreview:
+            team = list(battle.team.values())
+            picks: list[int] = []
+
+            def in_range(slot: int) -> bool:
+                return 1 <= slot <= len(team) and slot not in picks
+
+            def unselected(slot: int) -> bool:
+                # SingleAgentWrapper pre-marks the opponent's picks as
+                # selected before this conversion runs, so a marked slot is
+                # still a legitimate explicit action - the flags only guide
+                # replacement picks for duplicates.
+                return in_range(slot) and not team[slot - 1].selected_in_teampreview
+
+            for value in action:
+                slot = int(value)
+                if not in_range(slot):
+                    slot = next(
+                        (i for i in range(1, len(team) + 1) if unselected(i)),
+                        next(i for i in range(1, len(team) + 1) if in_range(i)),
+                    )
+                picks.append(slot)
+            return DoubleBattleOrder(
+                SingleBattleOrder(team[picks[0] - 1]),
+                SingleBattleOrder(team[picks[1] - 1]),
+            )
+        return DoublesEnv.action_to_order(action, battle, fake=fake, strict=strict)
 
     def embed_battle(self, battle: DoubleBattle) -> np.ndarray:
         return embed_double_battle(battle)

@@ -33,6 +33,18 @@ fall back to a random legal move with a logged warning instead of
 crashing. Fixing this properly means an autoregressive action head
 (pick slot 1's action, then mask slot 2 conditioned on it).
 
+### poke-env 0.15 teampreview workarounds
+
+Current Showdown servers mark the two lead slots as `active` in the
+teampreview request, which makes poke-env 0.15's `valid_orders` reject
+previewing slots 1-2, and its random fallback can emit a duplicate
+`/team` order that the server silently drops — deadlocking training.
+`VGCDoublesEnv.action_to_order` therefore converts teampreview actions
+itself (with deterministic dedup). See the regression tests in
+`tests/test_env.py`. Reg M-B also uses Open Team Sheets; all entry points
+pass `accept_open_team_sheet=True` so the opponent's full team is visible
+to the observation from turn 1.
+
 ## Project layout
 
 ```
@@ -127,7 +139,8 @@ pytest
 - [x] Policy-controlled teampreview (bring-4)
 - [x] Rich observation (teams, moves, effectiveness, field state)
 - [x] Self-play against frozen snapshots; checkpointing; resume
-- [ ] Validate the Reg M-B team on a current Showdown checkout
+- [x] Reg M-B team validated and training smoke-tested on a current
+      Showdown checkout (Mega Charizard Y, Champions EVs, OTS all working)
 - [ ] Long training runs; tune reward weights against learning curves
 - [ ] Autoregressive action head for joint slot constraints
 - [ ] Encode items/abilities/revealed opponent moves/Tera types
