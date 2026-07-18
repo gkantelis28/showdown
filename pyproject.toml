@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "showdown-vgc-agent"
+version = "0.1.0"
+description = "An agent that learns to play VGC Pokemon via self-play on Pokemon Showdown."
+requires-python = ">=3.10"
+dependencies = [
+    "poke-env>=0.15",
+    "gymnasium>=0.29",
+    "stable-baselines3>=2.3",
+    "sb3-contrib>=2.3",
+    "torch>=2.2",
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
