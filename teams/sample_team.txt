@@ -50,7 +50,7 @@ IVs: 0 Atk
 - Pollen Puff
 - Protect
 
-Landorus-Therian @ Choice Scarf
+Landorus-Therian @ Life Orb
 Ability: Intimidate
 Level: 50
 Tera Type: Poison
