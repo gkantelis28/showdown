@@ -23,16 +23,28 @@ eventually porting the trained policy to play Pokemon Champions.
   validated Reg M-B teams (`teams/pool/`), so the agent doesn't overfit
   to one matchup. True self-play (agent vs. snapshots of itself) is the
   natural next step once this loop is solid.
-- **Observation**: a hand-rolled embedding covering both teams' full
-  rosters (active *and* bench) — per mon: active/revealed/fainted flags,
-  HP, status, speed, and a defensive type profile — plus tactical
-  move/type-effectiveness detail for the active mons, global field state
-  (weather, Trick Room, Tailwind, fainted counts), and **learned
-  embeddings of every mon's item and ability** over the format's full
-  legal vocabulary (`data/reg_mb_vocab.json`, 572 items / 316 abilities).
-  Closed team sheets are respected: opponent items/abilities enter the
-  observation only once revealed in battle (index 0 = not yet revealed).
+- **Observation** (v4, 654 dims): both teams' full rosters (active *and*
+  bench) — per mon: active/revealed/fainted flags, HP, status, five
+  stats, defensive type profile — plus **per-move tactical detail for all
+  four active mons**, including the opponent's *revealed* moves: base
+  power, accuracy, category, priority, spread/hits-ally, protect flag, PP
+  and type effectiveness against each target. Stat boosts, consecutive-
+  protect counters, weather, terrain, Trick Room, and both sides' screens
+  are encoded, and every mon's item/ability plus every active's moves get
+  **learned embeddings** over the format's legal vocabulary
+  (`data/reg_mb_vocab.json`: 572 items / 316 abilities / 954 moves).
+  Closed team sheets are respected: opponent items, abilities and moves
+  enter the observation only once revealed (index 0 = not yet revealed).
   See `envs.py` for the exact layout and `features.py` for the extractor.
+
+  *Why v4:* v3 encoded a move as base power + accuracy + effectiveness
+  only, so every 0-power status move was the **identical vector** —
+  Protect, Helping Hand, Wide Guard, Baneful Bunker, Parting Shot, Trick
+  Room, Tailwind and Follow Me were indistinguishable — and boosts,
+  protect state and the opponent's moves were absent entirely. v3
+  benchmarked 49.8% against the mega-heuristic versus v2's 64%.
+  `tests/test_env.py::test_status_moves_are_distinguishable` guards the
+  regression.
 - **Later**: once the agent is competent on Showdown, the same policy
   (and ideally the same feature embedding, adapted to whatever interface
   Pokemon Champions exposes) can be retargeted there.
@@ -167,10 +179,32 @@ pytest
 - [x] Opponent-team pool: 550+ validated Reg M-B teams, random per battle
 - [x] Observation v2: type effectiveness, speed, status, weather/Trick
       Room/Tailwind, mega availability, fainted counts
-- [ ] Train against scripted opponents until consistently beating them
-- [ ] Observation v3: bench, items/abilities, Open Team Sheet move data
+- [x] Observation v3: bench, item/ability embeddings — **regressed to
+      49.8% vs the mega-heuristic (v2 scored 64%)**
+- [x] Observation v4: move-identity embeddings, opponent revealed moves,
+      boosts, protect counters, terrain/screens, stats; normalized
+      continuous head
+- [ ] Retrain on obs-v4 and beat the 64% bar (n≥400 benchmark)
+- [ ] Parallel envs — 66 fps on a single env is the iteration bottleneck
 - [ ] Learned team preview (leads are random for now — poke-env's VGC
       teampreview masks are buggy, see the note in train.py)
+- [ ] Train the agent on pool teams too, not just one fixed team
 - [ ] True self-play (train against snapshots of the agent itself)
 - [ ] Evaluate against human-level ladder play
 - [ ] Port the trained policy to Pokemon Champions
+
+### Benchmark history
+
+Deterministic, vs the mega-enabled heuristic playing random pool teams:
+
+| Model | Observation | Net | Steps | Win rate |
+|---|---|---|---|---|
+| `ppo_vgc_v2` | v2 | 64,64 | 1M | 64% (n=100) |
+| `ppo_vgc_v3` | v2 | 64,64 | +1M self-play | 64% (n=100) |
+| `ppo_obs3` | v3 (359) | 64,64 | 1M | 47.2% (n=400) |
+| `ppo_obs3_big` | v3 (359) | 256,256 | 1.5M | 49.8% (n=400) |
+
+n=100 carries a ±10% confidence interval, so use n≥400 for any real
+comparison. Note that obs-v2's source no longer exists — it was never
+committed and obs-v3 overwrote it — so `ppo_vgc_v2.zip` can no longer be
+re-benchmarked. Commit before each observation revision.

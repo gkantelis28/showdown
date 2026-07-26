@@ -172,10 +172,10 @@ def main() -> None:
     parser.add_argument("--timesteps", type=int, default=100_000)
     parser.add_argument(
         "--net-arch",
-        default="256,256",
+        default="512,256",
         help="Comma-separated hidden layer sizes for the policy/value MLP "
-        "(default 256,256; the obs-v3 feature space needs more than SB3's "
-        "default 64,64). Ignored when --load is given.",
+        "(default 512,256 for the ~1000-dim obs-v4 feature space; SB3's "
+        "default 64,64 bottlenecks it badly). Ignored when --load is given.",
     )
     parser.add_argument("--save-path", default="models/ppo_vgc")
     parser.add_argument(
@@ -198,11 +198,11 @@ def main() -> None:
         model = MaskablePPO.load(args.load, env=env, tensorboard_log="runs")
         print(f"Resumed from {args.load} at {model.num_timesteps} steps.")
     else:
-        # Custom extractor turns the observation's trailing item/ability
-        # vocab indices into learned embeddings (see features.py). The net
-        # must be wide enough to actually use the ~527-dim feature space -
-        # SB3's default [64, 64] bottlenecks it (obs-v3 plateaued low with
-        # the default; see README roadmap).
+        # Custom extractor turns the observation's trailing item/ability/
+        # move vocab indices into learned embeddings and normalizes the
+        # continuous head (see features.py). The net must be wide enough to
+        # actually use the ~1000-dim feature space - SB3's default [64, 64]
+        # bottlenecks it (obs-v3 plateaued low with the default).
         net_arch = [int(w) for w in args.net_arch.split(",")]
         model = MaskablePPO(
             "MlpPolicy",
