@@ -1,73 +1,64 @@
-# Placeholder VGC doubles team in Showdown export format.
-# This is NOT guaranteed to be legal for the current ruleset/regulation -
-# replace it with a real team (e.g. exported from the in-game VGC team,
-# Pikalytics, or the Showdown teambuilder) before training or laddering,
-# and keep config.BATTLE_FORMAT in sync with whatever regulation it's legal for.
+# Sample team for [Gen 9 Champions] VGC 2026 Reg M-B (gen9championsvgc2026regmb).
+# Validated against the local Showdown checkout with:
+#   node ./pokemon-showdown validate-team gen9championsvgc2026regmb < team.txt
+# Note: this format uses Mega Evolution (no Terastallization), so no Tera Type
+# lines. Flat Rules auto-levels everything to 50; explicit Level lines optional.
+# The "EVs" here are Champions Stat Points (max 32 per stat, 66 total), added
+# directly to stats: HP = base + SP + 75, others = base + SP + 20, then nature.
+# IVs must all be 31. Do NOT convert these to standard 0-252 EV spreads.
+
+Garchomp @ Choice Scarf
+Ability: Rough Skin
+EVs: 14 HP / 20 Atk / 32 Spe
+Adamant Nature
+- Earthquake
+- Rock Slide
+- Dragon Claw
+- Stomping Tantrum
+
+Venusaur @ Life Orb
+Ability: Chlorophyll
+EVs: 4 HP / 12 Def / 32 SpA / 18 Spe
+Modest Nature
+- Sludge Bomb
+- Solar Beam
+- Earth Power
+- Protect
 
 Incineroar @ Sitrus Berry
 Ability: Intimidate
-Level: 50
-Tera Type: Grass
-EVs: 244 HP / 4 Atk / 4 Def / 4 SpD / 252 Spe
-Jolly Nature
+EVs: 32 HP / 21 Def / 11 SpD / 2 Spe
+Impish Nature
 - Fake Out
-- Knock Off
+- Flare Blitz
+- Throat Chop
 - Parting Shot
-- U-turn
 
-Rillaboom @ Assault Vest
-Ability: Grassy Surge
-Level: 50
-Tera Type: Fire
-EVs: 244 HP / 156 Atk / 4 Def / 100 SpD / 4 Spe
-Adamant Nature
-- Wood Hammer
-- Grassy Glide
-- Fake Out
-- U-turn
-
-Flutter Mane @ Focus Sash
-Ability: Protosynthesis
-Level: 50
-Tera Type: Fairy
-EVs: 4 HP / 252 SpA / 252 Spe
-Timid Nature
-IVs: 0 Atk
-- Moonblast
-- Shadow Ball
-- Icy Wind
+Charizard @ Charizardite Y
+Ability: Blaze
+EVs: 28 HP / 24 Def / 1 SpA / 13 Spe
+Modest Nature
+- Heat Wave
+- Weather Ball
 - Protect
+- Helping Hand
 
-Amoonguss @ Rocky Helmet
+Toxapex @ Leftovers
 Ability: Regenerator
 Level: 50
-Tera Type: Water
-EVs: 244 HP / 60 Def / 204 SpD
-Calm Nature
-IVs: 0 Atk
-- Spore
-- Rage Powder
-- Pollen Puff
-- Protect
+EVs: 32 HP / 15 Def / 19 SpD
+Impish Nature
+- Infestation
+- Toxic
+- Wide Guard
+- Baneful Bunker
 
-Landorus-Therian @ Choice Scarf
-Ability: Intimidate
+Annihilape @ Focus Sash
+Ability: Defiant
 Level: 50
-Tera Type: Poison
-EVs: 4 HP / 252 Atk / 252 Spe
+EVs: 32 Atk / 1 Def / 1 SpD / 32 Spe
 Jolly Nature
-- Earthquake
-- U-turn
-- Rock Slide
-- Tera Blast
-
-Urshifu-Rapid-Strike @ Choice Scarf
-Ability: Unseen Fist
-Level: 50
-Tera Type: Water
-EVs: 4 HP / 252 Atk / 252 Spe
-Jolly Nature
-- Surging Strikes
 - Close Combat
-- Aqua Jet
-- U-turn
+- Phantom Force
+- Rock Tomb
+- Protect

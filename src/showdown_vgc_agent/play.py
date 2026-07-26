@@ -1,5 +1,10 @@
-"""Run a trained model as a Player, either against the local ladder or a
-single scripted opponent, for evaluation.
+"""Run a trained model as a Player for evaluation.
+
+Three modes:
+  (default)   accept direct challenges (challenge it from the browser)
+  --ladder    queue on the local ladder
+  --vs NAME   benchmark: N battles against a scripted opponent that plays
+              random validated pool teams (same conditions as training)
 """
 
 from __future__ import annotations
@@ -7,29 +12,12 @@ from __future__ import annotations
 import argparse
 import asyncio
 
-import numpy as np
 from poke_env import LocalhostServerConfiguration
-from poke_env.battle import DoubleBattle
-from poke_env.player import Player
-from poke_env.player.battle_order import BattleOrder
 from sb3_contrib import MaskablePPO
 
 from showdown_vgc_agent.config import BATTLE_FORMAT, load_team
-from showdown_vgc_agent.envs import VGCDoublesEnv, embed_double_battle
-
-
-class TrainedAgentPlayer(Player):
-    def __init__(self, model_path: str, *args, **kwargs) -> None:
-        super().__init__(*args, **kwargs)
-        self.model = MaskablePPO.load(model_path)
-
-    def choose_move(self, battle: DoubleBattle) -> BattleOrder:
-        observation = embed_double_battle(battle)
-        action_mask = np.array(VGCDoublesEnv.get_action_mask(battle))
-        action, _ = self.model.predict(
-            observation, action_masks=action_mask, deterministic=True
-        )
-        return VGCDoublesEnv.action_to_order(action, battle, strict=False)
+from showdown_vgc_agent.players import OPPONENTS, PolicyPlayer
+from showdown_vgc_agent.team_pool import RandomPoolTeambuilder
 
 
 async def main() -> None:
@@ -46,22 +34,46 @@ async def main() -> None:
         action="store_true",
         help="Queue on the ladder instead of accepting one challenge.",
     )
+    parser.add_argument(
+        "--vs",
+        choices=sorted(OPPONENTS),
+        default=None,
+        help="Benchmark against this scripted opponent (playing pool teams).",
+    )
+    parser.add_argument(
+        "--stochastic",
+        action="store_true",
+        help="Sample actions instead of playing the argmax move.",
+    )
     args = parser.parse_args()
 
     team = load_team(args.team)
-    player = TrainedAgentPlayer(
-        model_path=args.model_path,
+    player = PolicyPlayer(
+        policy=MaskablePPO.load(args.model_path).policy,
+        deterministic=not args.stochastic,
         battle_format=BATTLE_FORMAT,
         team=team,
         server_configuration=LocalhostServerConfiguration,
     )
 
-    if args.ladder:
+    if args.vs:
+        opponent = OPPONENTS[args.vs](
+            battle_format=BATTLE_FORMAT,
+            team=RandomPoolTeambuilder(),
+            server_configuration=LocalhostServerConfiguration,
+            max_concurrent_battles=1,
+        )
+        await player.battle_against(opponent, n_battles=args.battles)
+    elif args.ladder:
         await player.ladder(args.battles)
     else:
         await player.accept_challenges(None, args.battles)
 
-    print(f"Won {player.n_won_battles} / {player.n_finished_battles} battles.")
+    win_rate = player.n_won_battles / max(player.n_finished_battles, 1)
+    print(
+        f"Won {player.n_won_battles} / {player.n_finished_battles} battles "
+        f"({win_rate:.1%})."
+    )
 
 
 if __name__ == "__main__":
