@@ -171,6 +171,27 @@ def main() -> None:
     )
     parser.add_argument("--timesteps", type=int, default=100_000)
     parser.add_argument(
+        "--learning-rate",
+        type=float,
+        default=1e-4,
+        help="PPO learning rate (default 1e-4). SB3's 3e-4 default was too "
+        "hot for the wider obs-v4 network - approx_kl climbed to 0.26.",
+    )
+    parser.add_argument(
+        "--n-epochs",
+        type=int,
+        default=4,
+        help="PPO epochs per rollout (default 4; SB3's default of 10 "
+        "re-fits the same batch until the policy drifts far off-trust-region).",
+    )
+    parser.add_argument(
+        "--target-kl",
+        type=float,
+        default=0.03,
+        help="Stop a rollout's epochs early once approx_kl exceeds this "
+        "(default 0.03). SB3 defaults to None, i.e. no limit at all.",
+    )
+    parser.add_argument(
         "--net-arch",
         default="512,256",
         help="Comma-separated hidden layer sizes for the policy/value MLP "
@@ -209,6 +230,9 @@ def main() -> None:
             env,
             verbose=1,
             tensorboard_log="runs",
+            learning_rate=args.learning_rate,
+            n_epochs=args.n_epochs,
+            target_kl=args.target_kl,
             policy_kwargs={
                 "features_extractor_class": VGCFeaturesExtractor,
                 "net_arch": net_arch,
