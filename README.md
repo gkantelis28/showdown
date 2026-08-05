@@ -62,6 +62,7 @@ src/showdown_vgc_agent/
   features.py      SB3 feature extractor: item/ability embedding tables
   players.py       scripted opponents (mega-enabled) + policy-driven player
   data/            reg_mb_vocab.json (generated legal item/ability lists)
+  vec_env.py       spawn-safe env factory for parallel (multi-process) training
   train.py         training entrypoint (checkpoints, TensorBoard, win rate)
   play.py          run a trained model against the ladder or a single opponent
 teams/             Showdown export-format team files
@@ -91,6 +92,17 @@ node pokemon-showdown start --no-security
 
 This serves at `ws://localhost:8000`, which is what
 `LocalhostServerConfiguration` (used throughout this repo) points at.
+
+Showdown is a **single-threaded Node process and it is the throughput
+ceiling for training**: it saturates one core at roughly 147 steps/s no
+matter how many envs are pointed at it. Past ~8 parallel envs the only
+thing that buys more speed is another server, so start a few on
+consecutive ports and hand them all to `--server-ports`:
+
+```bash
+node pokemon-showdown start --no-security 8001
+node pokemon-showdown start --no-security 8002
+```
 
 ### Teams
 
@@ -126,7 +138,34 @@ pool`, the default); pass a team file name instead to fight a fixed
 team. Checkpoints land in `models/checkpoints/` every 20k steps
 (`--checkpoint-freq`), and `--load models/ppo_vgc.zip` resumes a
 previous run. The final model saves to `models/ppo_vgc.zip`
-(`--save-path`).
+(`--save-path`), including on a crash or Ctrl-C.
+
+### Throughput
+
+`--n-envs` (default 8) runs that many battles in parallel, each in its
+own process. Battles are websocket-latency-bound, not compute-bound, so
+this is most of the difference between a 6-hour experiment and a
+2-hour one. Measured on a 12-core box:
+
+| envs | servers | steps/s |
+|---|---|---|
+| 1 | 1 | 63 |
+| 8 | 1 | 136 |
+| 16 | 1 | 146 |
+| 24 | 1 | 147 |
+| 16 | 2 | 176 |
+| 18 | 3 | 199 |
+
+Note where it flattens: one Showdown server tops out near 147 steps/s
+(see above), so scaling past that means `--server-ports 8000,8001,8002`
+with a Node process behind each. Beyond ~18 envs the box itself runs out
+of cores.
+
+`--n-steps` is the rollout length *per env*, and defaults to
+`2048 // n_envs` so that the total rollout stays 2048 steps whatever
+`--n-envs` is. That is deliberate: leaving it at SB3's per-env default
+would give 8 envs 8x fewer gradient updates for the same timestep
+budget, and no run would be comparable to the ones before it.
 
 Scripted opponents (`max_damage`, `heuristic`) mega evolve
 stochastically (60%/turn when legal) so timing varies. Once the win
@@ -153,8 +192,8 @@ tensorboard --logdir runs
 ## Evaluating / playing
 
 ```bash
-# Benchmark: 100 battles vs the mega-enabled heuristic playing pool teams
-python -m showdown_vgc_agent.play models/ppo_vgc.zip --vs heuristic --battles 100
+# Benchmark: 1000 battles vs the mega-enabled heuristic playing pool teams
+python -m showdown_vgc_agent.play models/ppo_vgc.zip --vs heuristic --battles 1000
 
 # Accept a direct challenge (challenge it from the browser at localhost:8000)
 python -m showdown_vgc_agent.play models/ppo_vgc.zip --battles 5
@@ -165,7 +204,23 @@ python -m showdown_vgc_agent.play models/ppo_vgc.zip --ladder --battles 10
 
 `--vs` is the yardstick to compare models across training phases, since
 training-time win rates aren't comparable between opponents (and are
-pinned near 50% under self-play).
+pinned near 50% under self-play). It prints a 95% Wilson interval
+alongside the win rate, because the differences worth detecting here are
+about 5 points wide and n=100 carries a ±10% interval.
+
+**Use n=1000.** It runs in about six minutes (~3 battles/s), so the
+reason to keep n small never really existed; three inconclusive 6-hour
+experiments were decided at n=400, where the interval is ±5% and nothing
+separates. `--seed` (default 0) fixes the sequence of pool teams the
+opponent draws, so two models meet the same matchups instead of two
+independent draws. Only the teams are paired — Showdown's own RNG
+(damage rolls, crits, speed ties) is server-side and still unseeded.
+
+`--concurrency` (default 8) runs battles simultaneously, though it only
+buys ~1.2x: poke-env handles every battle on one event loop thread, so
+the per-step Python work serializes regardless. To really parallelize,
+start a second server and run two benchmarks at once with
+`--server-port`.
 
 ## Tests
 
@@ -184,10 +239,12 @@ pytest
 - [x] Observation v4: move-identity embeddings, opponent revealed moves,
       boosts, protect counters, terrain/screens, stats; normalized
       continuous head
-- [ ] Retrain on obs-v4 and beat the 64% bar (n≥400 benchmark)
-- [ ] Parallel envs — 66 fps on a single env is the iteration bottleneck
+- [x] Parallel envs + multi-server sharding — 63 → 199 steps/s
+- [x] Benchmark with enough power to decide anything: n=1000 in ~6 min,
+      seeded opponent teams, Wilson intervals
+- [ ] Retrain on obs-v4 and beat the 64% bar (n≥1000 benchmark)
 - [ ] Learned team preview (leads are random for now — poke-env's VGC
-      teampreview masks are buggy, see the note in train.py)
+      teampreview masks are buggy, see the note in vec_env.py)
 - [ ] Train the agent on pool teams too, not just one fixed team
 - [ ] True self-play (train against snapshots of the agent itself)
 - [ ] Evaluate against human-level ladder play
@@ -197,14 +254,25 @@ pytest
 
 Deterministic, vs the mega-enabled heuristic playing random pool teams:
 
-| Model | Observation | Net | Steps | Win rate |
-|---|---|---|---|---|
-| `ppo_vgc_v2` | v2 | 64,64 | 1M | 64% (n=100) |
-| `ppo_vgc_v3` | v2 | 64,64 | +1M self-play | 64% (n=100) |
-| `ppo_obs3` | v3 (359) | 64,64 | 1M | 47.2% (n=400) |
-| `ppo_obs3_big` | v3 (359) | 256,256 | 1.5M | 49.8% (n=400) |
+| Model | Observation | Net | Steps | Win rate | 95% CI |
+|---|---|---|---|---|---|
+| `ppo_vgc_v2` | v2 | 64,64 | 1M | 64% (n=100) | 54.2-72.7% |
+| `ppo_vgc_v3` | v2 | 64,64 | +1M self-play | 64% (n=100) | 54.2-72.7% |
+| `ppo_obs3` | v3 (359) | 64,64 | 1M | 47.2% (n=400) | 42.4-52.1% |
+| `ppo_obs3_big` | v3 (359) | 256,256 | 1.5M | 49.8% (n=400) | 44.9-54.6% |
+| `ppo_obs4` (lr 3e-4) | v4 (654) | 512,256 | 1.5M | **54.3% (n=1000)** | 51.2-57.4% |
+| `ppo_obs4_kl` (lr 1e-4) | v4 (654) | 512,256 | 1.5M | 50.3% (n=1000) | 47.2-53.4% |
 
-n=100 carries a ±10% confidence interval, so use n≥400 for any real
-comparison. Note that obs-v2's source no longer exists — it was never
-committed and obs-v3 overwrote it — so `ppo_vgc_v2.zip` can no longer be
-re-benchmarked. Commit before each observation revision.
+The two obs-v4 rows are the first entries measured at n=1000 with a
+seeded opponent-team sequence. They settle one thing: `ppo_obs4_kl` — the
+run whose trust region was "fixed" to lr 1e-4 — is **statistically
+indistinguishable from a coin flip** against the heuristic, while
+`ppo_obs4` is genuinely above 50%. The 4-point gap between them is still
+only p≈0.07, but the direction is now consistent across n=400 and
+n=1000: lowering the learning rate to tame `approx_kl` left the policy
+under-trained (its win-rate curve was still climbing at 1.5M steps).
+
+Nothing yet touches obs-v2's 64%, though that bar was itself set at n=100
+(±10%) and may never have been 64%. obs-v2's source no longer exists — it
+was never committed and obs-v3 overwrote it — so `ppo_vgc_v2.zip` can no
+longer be re-benchmarked. Commit before each observation revision.
