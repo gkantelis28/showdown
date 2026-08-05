@@ -242,9 +242,12 @@ pytest
 - [x] Parallel envs + multi-server sharding — 63 → 199 steps/s
 - [x] Benchmark with enough power to decide anything: n=1000 in ~6 min,
       seeded opponent teams, Wilson intervals
-- [ ] Retrain on obs-v4 and beat the 64% bar (n≥1000 benchmark)
-- [ ] Learned team preview (leads are random for now — poke-env's VGC
-      teampreview masks are buggy, see the note in vec_env.py)
+- [x] Retrain on obs-v4 and reach the 64% bar — `ppo_obs4_lr3e4`,
+      64.2% at n=1000. The blocker was run length, not the observation
+- [ ] Train past 2.5M and past the heuristic — it is close to converged
+      against this opponent, so the next bar needs a stronger one
+- [ ] Learned team preview (built on the `teampreview` branch; needs a
+      2.5M-step A/B against this baseline to be judged)
 - [ ] Train the agent on pool teams too, not just one fixed team
 - [ ] True self-play (train against snapshots of the agent itself)
 - [ ] Evaluate against human-level ladder play
@@ -260,10 +263,33 @@ Deterministic, vs the mega-enabled heuristic playing random pool teams:
 | `ppo_vgc_v3` | v2 | 64,64 | +1M self-play | 64% (n=100) | 54.2-72.7% |
 | `ppo_obs3` | v3 (359) | 64,64 | 1M | 47.2% (n=400) | 42.4-52.1% |
 | `ppo_obs3_big` | v3 (359) | 256,256 | 1.5M | 49.8% (n=400) | 44.9-54.6% |
-| `ppo_obs4` (lr 3e-4) | v4 (654) | 512,256 | 1.5M | **54.3% (n=1000)** | 51.2-57.4% |
+| `ppo_obs4` (lr 3e-4, 10 epochs) | v4 (654) | 512,256 | 1.5M | 54.3% (n=1000) | 51.2-57.4% |
 | `ppo_obs4_kl` (lr 1e-4) | v4 (654) | 512,256 | 1.5M | 50.3% (n=1000) | 47.2-53.4% |
+| `ppo_obs4_lr2e4` | v4 (654) | 512,256 | 2.5M | 58.4% (n=1000) | 55.3-61.4% |
+| **`ppo_obs4_lr3e4`** | v4 (654) | 512,256 | 2.5M | **64.2% (n=1000)** | **61.2-67.1%** |
 
-The two obs-v4 rows are the first entries measured at n=1000 with a
+`ppo_obs4_lr3e4` is the best model the project has produced, by a margin
+that is finally not arguable: +9.9 points over the previous best
+(p=0.000007) and +5.8 over its own sweep partner at lr 2e-4 (p=0.0078).
+It reaches obs-v2's long-standing 64% bar — and unlike that bar, which
+was set at n=100 with a ±10% interval, this one is ±3%.
+
+**The runs were too short.** That, not the observation, is what the whole
+obs-v3/v4 saga was measuring. Benchmarking the lr 3e-4 checkpoints at
+n=1000 each:
+
+| steps | 500k | 1M | 1.5M | 2M | 2.5M |
+|---|---|---|---|---|---|
+| win rate | 50.9% | 57.5% | 58.3% | 62.8% | **64.2%** |
+
+Every previous experiment stopped at 1.5M — right at the flat spot before
+the climb. 1.5M→2M is a real gain (p=0.040); 2M→2.5M is not
+(p=0.516), so 2.5M is near enough to converged, but 1.5M was nowhere
+near it. Note also that this config scores 58.3% at 1.5M against the old
+config's 54.3% at the same step count: dropping `n_epochs` 10→4 is worth
+a few points at most, and the rest of the gain is simply training longer.
+
+The obs-v4 rows are measured at n=1000 with a
 seeded opponent-team sequence. They settle one thing: `ppo_obs4_kl` — the
 run whose trust region was "fixed" to lr 1e-4 — is **statistically
 indistinguishable from a coin flip** against the heuristic, while
