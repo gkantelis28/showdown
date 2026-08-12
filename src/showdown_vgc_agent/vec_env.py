@@ -49,6 +49,7 @@ from stable_baselines3.common.monitor import Monitor
 from showdown_vgc_agent.config import BATTLE_FORMAT, load_team
 from showdown_vgc_agent.envs import VGCDoublesEnv
 from showdown_vgc_agent.masking import FlattenActionMaskWrapper, mask_fn
+from showdown_vgc_agent.patches import apply_poke_env_patches
 from showdown_vgc_agent.players import OPPONENTS, PolicyPlayer
 from showdown_vgc_agent.team_pool import RandomPoolTeambuilder
 
@@ -92,6 +93,18 @@ class OpponentControlWrapper(gym.Wrapper):
         self._opponent.set_policy(policy)
 
 
+def build_team(name: str) -> str | RandomPoolTeambuilder:
+    """A fixed team file, or "pool" to draw a fresh one every battle.
+
+    Training on a single team caps what team preview can ever learn: with
+    our six constant, one best-four is optimal against every opponent, and
+    that is exactly what the first team-preview run produced - the same
+    four in 200 of 200 battles. Varying our own roster is what makes the
+    pick a function of the matchup rather than a constant.
+    """
+    return RandomPoolTeambuilder() if name == "pool" else load_team(name)
+
+
 def localhost_server(port: int) -> ServerConfiguration:
     """poke-env's LocalhostServerConfiguration, on an arbitrary port."""
     if port == 8000:
@@ -116,10 +129,12 @@ def make_env(
     # up a full intra-op thread pool just makes them fight for the cores
     # the learner and the Showdown servers need.
     torch.set_num_threads(torch_threads)
+    # Long runs die on rare poke-env message-parse failures; see patches.py.
+    apply_poke_env_patches()
 
     battle_env = VGCDoublesEnv(
         battle_format=BATTLE_FORMAT,
-        team=load_team(team_name),
+        team=build_team(team_name),
         server_configuration=localhost_server(server_port),
         # Random lead selection for now: poke-env 0.15's teampreview action
         # masks are inconsistent for VGC (the mask offers all 6 mons but the

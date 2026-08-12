@@ -155,7 +155,11 @@ def main() -> None:
     parser.add_argument(
         "--team",
         default="sample_team.txt",
-        help="Team file name under teams/ (Showdown export format).",
+        help='Team file name under teams/, or "pool" to draw a fresh '
+        "validated team every battle. A single fixed team caps what team "
+        "preview can learn: with our six constant, one best-four is "
+        "optimal against everything - which is exactly what the first "
+        "team-preview run produced (the same four in 200 of 200 battles).",
     )
     parser.add_argument(
         "--opponent",

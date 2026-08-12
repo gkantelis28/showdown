@@ -29,10 +29,11 @@ import math
 
 from sb3_contrib import MaskablePPO
 
-from showdown_vgc_agent.config import BATTLE_FORMAT, load_team
+from showdown_vgc_agent.config import BATTLE_FORMAT
 from showdown_vgc_agent.players import OPPONENTS, PolicyPlayer
 from showdown_vgc_agent.team_pool import RandomPoolTeambuilder
-from showdown_vgc_agent.vec_env import localhost_server
+from showdown_vgc_agent.patches import apply_poke_env_patches
+from showdown_vgc_agent.vec_env import build_team, localhost_server
 
 
 def wilson_interval(wins: int, n: int, z: float = 1.96) -> tuple[float, float]:
@@ -56,7 +57,10 @@ async def main() -> None:
     parser.add_argument(
         "--team",
         default="sample_team.txt",
-        help="Team file name under teams/ (Showdown export format).",
+        help='Team file name under teams/, or "pool" to draw a fresh '
+        "validated team every battle. Match this to how the model was "
+        "trained: a pool-trained policy benchmarked on one fixed team is "
+        "not being measured at the task it learned.",
     )
     parser.add_argument("--battles", type=int, default=1)
     parser.add_argument(
@@ -100,7 +104,8 @@ async def main() -> None:
     )
     args = parser.parse_args()
 
-    team = load_team(args.team)
+    apply_poke_env_patches()
+    team = build_team(args.team)
     server = localhost_server(args.server_port)
     player = PolicyPlayer(
         policy=MaskablePPO.load(args.model_path).policy,
