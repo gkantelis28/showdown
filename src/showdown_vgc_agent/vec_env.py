@@ -49,8 +49,9 @@ from stable_baselines3.common.monitor import Monitor
 from showdown_vgc_agent.config import BATTLE_FORMAT, load_team
 from showdown_vgc_agent.envs import VGCDoublesEnv
 from showdown_vgc_agent.masking import FlattenActionMaskWrapper, mask_fn
+from showdown_vgc_agent.joint_actions import JointActionWrapper
 from showdown_vgc_agent.patches import apply_poke_env_patches
-from showdown_vgc_agent.players import OPPONENTS, PolicyPlayer
+from showdown_vgc_agent.players import OPPONENTS, LeaguePlayer
 from showdown_vgc_agent.team_pool import RandomPoolTeambuilder
 
 
@@ -70,13 +71,29 @@ class OpponentControlWrapper(gym.Wrapper):
     directly rather than walked to, so inserting wrappers can't break it.
     """
 
-    def __init__(self, env: gym.Env, masker: ActionMasker, opponent: Any) -> None:
+    def __init__(self, env: gym.Env, masker: ActionMasker, opponent: Any, battle_env=None) -> None:
         super().__init__(env)
         self._masker = masker
         self._opponent = opponent
+        self._battle_env = battle_env
 
     def action_masks(self):
         return self._masker.action_masks()
+
+    def step(self, action):
+        result = self.env.step(action)
+        battle_env = self._battle_env
+        state = tuple((b.battle_tag, b.turn, b.wait, b.teampreview,
+            b.last_request.get("rqid"),
+            tuple(m.selected_in_teampreview for m in b.team.values()))
+            for b in (battle_env.battle1, battle_env.battle2))
+        self._stalled_steps = getattr(self, "_stalled_steps", 0) + 1 if state == getattr(self, "_last_state", None) else 0
+        self._last_state = state
+        if self._stalled_steps >= 8:
+            raise RuntimeError(f"Battle did not advance for 8 transitions: {state}; "
+                f"to_move={(battle_env.agent1_to_move, battle_env.agent2_to_move)}; "
+                f"requests={(battle_env.battle1.last_request, battle_env.battle2.last_request)}")
+        return result
 
     def load_opponent_policy(self, model_path: str) -> None:
         """Point the self-play opponent at a saved snapshot.
@@ -93,16 +110,20 @@ class OpponentControlWrapper(gym.Wrapper):
         self._opponent.set_policy(policy)
 
 
-def build_team(name: str) -> str | RandomPoolTeambuilder:
+def build_team(name: str, seed: int | None = None) -> str | RandomPoolTeambuilder:
     """A fixed team file, or "pool" to draw a fresh one every battle.
 
-    Training on a single team caps what team preview can ever learn: with
-    our six constant, one best-four is optimal against every opponent, and
-    that is exactly what the first team-preview run produced - the same
-    four in 200 of 200 battles. Varying our own roster is what makes the
-    pick a function of the matchup rather than a constant.
+    Varying both rosters trains preview and battle decisions across team
+    compositions. Fixed teams remain useful for targeted matchup tests.
+
+    `seed` is for benchmarking: unseeded, two models being compared draw
+    different teams for themselves, adding a variance term to exactly the
+    comparison the benchmark exists to make. Training gives each worker
+    a different seed so they do not all draw the same sequence.
     """
-    return RandomPoolTeambuilder() if name == "pool" else load_team(name)
+    if name not in {"pool", "pool:train", "pool:eval", "pool:all"}:
+        return load_team(name)
+    return RandomPoolTeambuilder(seed=seed, split=name.split(":")[-1] if ":" in name else "train")
 
 
 def localhost_server(port: int) -> ServerConfiguration:
@@ -121,6 +142,8 @@ def make_env(
     opponent_team: str,
     server_port: int = 8000,
     torch_threads: int = 1,
+    seed: int | None = None,
+    obs_version: int = 5,
 ) -> gym.Env:
     """Build one fully wrapped training env. Runs inside the worker."""
     import torch
@@ -134,17 +157,17 @@ def make_env(
 
     battle_env = VGCDoublesEnv(
         battle_format=BATTLE_FORMAT,
-        team=build_team(team_name),
+        team=build_team(team_name, seed=seed),
         server_configuration=localhost_server(server_port),
-        # Random lead selection for now: poke-env 0.15's teampreview action
-        # masks are inconsistent for VGC (the mask offers all 6 mons but the
-        # validator rejects the two it considers "active"), which stalls the
-        # env when leads are picked via actions.
-        choose_on_teampreview=False,
-        # poke-env's action masks have rough edges in doubles (teampreview,
-        # simultaneous force-switches); strict=False degrades a mask/state
-        # mismatch to a random move + warning instead of crashing training.
-        strict=False,
+        # VGCDoublesEnv handles preview selection separately from switch
+        # validation, so all six roster slots remain selectable.
+        choose_on_teampreview=True,
+        # poke-env reports server choice rejections at level 25, below the
+        # default WARNING threshold. Keep the actual cause in training logs.
+        log_level=25,
+        # Never silently replace policy actions with random turns.
+        strict=True,
+        obs_version=obs_version,
     )
     # The opponent side of the battle is actually played by the env's
     # internal agent2 (which inherited our team above - a mirror match);
@@ -155,16 +178,15 @@ def make_env(
     # overfit to one matchup; any other value is a team file under teams/.
     # The pool RNG is left unseeded so the workers don't all march through
     # the same team sequence in lockstep.
-    if opponent_team == "pool":
-        battle_env.agent2._team = RandomPoolTeambuilder()
-    else:
-        battle_env.agent2._team = ConstantTeambuilder(load_team(opponent_team))
+    opponent_builder = build_team(opponent_team, seed=None if seed is None else seed + 1)
+    battle_env.agent2._team = ConstantTeambuilder(opponent_builder) if isinstance(opponent_builder, str) else opponent_builder
 
     if opponent_name == "self":
         # Armed by SelfPlayCallback via load_opponent_policy(). Sampled
         # (non-deterministic) actions so the learner faces a varied
         # opponent rather than one farmable deterministic line.
-        opponent = PolicyPlayer(
+        opponent = LeaguePlayer(
+            seed=seed,
             deterministic=False,
             battle_format=BATTLE_FORMAT,
             start_listening=False,
@@ -179,9 +201,9 @@ def make_env(
         )
 
     masker = ActionMasker(
-        FlattenActionMaskWrapper(SingleAgentWrapper(battle_env, opponent)), mask_fn
+        JointActionWrapper(FlattenActionMaskWrapper(SingleAgentWrapper(battle_env, opponent))), mask_fn
     )
     # Monitor supplies rollout/ep_rew_mean and ep_len_mean. SB3 adds it
     # automatically when handed a raw env, but not when handed a VecEnv,
     # so it has to be explicit here or those curves silently disappear.
-    return OpponentControlWrapper(Monitor(masker), masker, opponent)
+    return OpponentControlWrapper(Monitor(masker), masker, opponent, battle_env)

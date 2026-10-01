@@ -1,0 +1,22 @@
+{
+  "model_path": "models/mc_recovery_720k.zip",
+  "team": "pool:eval",
+  "battles": 1000,
+  "timeout": null,
+  "opponent_team": "pool:eval",
+  "report": "reports/mc_recovery_720k_eval.json",
+  "concurrency": 4,
+  "server_port": 8010,
+  "seed": 0,
+  "ladder": false,
+  "vs": "heuristic",
+  "stochastic": false,
+  "format": "gen9championsvgc2026regmc",
+  "wins": 310,
+  "finished": 1000,
+  "win_rate": 0.31,
+  "wilson_95": [
+    0.28210714746021714,
+    0.3393470740026113
+  ]
+}

@@ -7,7 +7,11 @@ you point --server at a remote one.
 from __future__ import annotations
 
 import argparse
+import json
 import random
+import socket
+import sys
+import uuid
 from functools import partial
 from pathlib import Path
 
@@ -27,6 +31,21 @@ from showdown_vgc_agent.vec_env import make_env
 DEFAULT_ROLLOUT_STEPS = 2048
 
 
+def close_training_env(env, failed=False):
+    # SubprocVecEnv.close waits for pending replies. After one worker dies,
+    # another can be stuck in a battle, so graceful close can block forever.
+    if failed and isinstance(env, SubprocVecEnv):
+        for process in env.processes:
+            if process.is_alive():
+                process.terminate()
+            process.join(timeout=5)
+        for remote in env.remotes:
+            remote.close()
+        env.closed = True
+        return
+    env.close()
+
+
 class SelfPlayCallback(BaseCallback):
     """Drive the snapshot opponent for self-play training.
 
@@ -40,39 +59,67 @@ class SelfPlayCallback(BaseCallback):
     Snapshots go to disk rather than into memory: the envs live in other
     processes, so the opponent can only be reached through
     `env_method("load_opponent_policy", path)`. Slots are written
-    round-robin, so the pool holds the last `pool_size` snapshots and the
-    directory stays capped at pool_size * ~16 MB.
+    round-robin after an immutable initial anchor, keeping at most
+    `pool_size` snapshots. A new snapshot is added about every 25k steps.
     """
 
     def __init__(
-        self, snapshot_dir: Path, pool_size: int = 10, verbose: int = 0
+        self, snapshot_dir: Path, pool_size: int = 10, fixed: list[str] | None = None, verbose: int = 0
     ) -> None:
         super().__init__(verbose)
+        # Saved champions that stay in the pool alongside the rolling
+        # snapshots (a hall of fame), so later policies keep facing them.
+        self._fixed = [str(Path(p).resolve()) for p in fixed or []]
+        missing = [p for p in self._fixed if not Path(p).exists()]
+        if missing:
+            raise FileNotFoundError(f"League opponents not found: {missing}")
+        if pool_size < 2:
+            raise ValueError("Self-play pool must retain an anchor and at least one recent snapshot")
         self._dir = snapshot_dir
         self._pool_size = pool_size
         self._snapshots: list[str] = []
         self._counter = 0
+        self._last_snapshot_step = 0
 
     def _snapshot(self) -> None:
-        path = str(self._dir / f"snapshot_{self._counter % self._pool_size}.zip")
+        slot = 0 if self._counter == 0 else 1 + (self._counter - 1) % (self._pool_size - 1)
+        path = str(self._dir / f"snapshot_{slot}.zip")
         self.model.save(path)
         self._counter += 1
         if path not in self._snapshots:
             self._snapshots.append(path)
+        (self._dir / "league.json").write_text(json.dumps({
+            "counter": self._counter, "snapshots": self._snapshots,
+            "observation_size": list(self.model.observation_space.shape),
+            "actions": int(self.model.action_space.n),
+        }), encoding="utf-8")
 
     def _rearm(self) -> None:
         for i in range(self.training_env.num_envs):
             self.training_env.env_method(
-                "load_opponent_policy", random.choice(self._snapshots), indices=[i]
+                "load_opponent_policy", random.choice(self._snapshots + self._fixed), indices=[i]
             )
 
     def _on_training_start(self) -> None:
         self._dir.mkdir(parents=True, exist_ok=True)
-        self._snapshot()
+        manifest = self._dir / "league.json"
+        if manifest.exists():
+            state = json.loads(manifest.read_text(encoding="utf-8"))
+            if state["observation_size"] != list(self.model.observation_space.shape) or state["actions"] != self.model.action_space.n:
+                raise ValueError("League policy schema differs; use a new league directory")
+            self._counter = state["counter"]
+            self._snapshots = state["snapshots"]
+            if not all(Path(p).exists() for p in self._snapshots):
+                raise FileNotFoundError("League snapshot missing; restore it or use a new league directory")
+        else:
+            self._snapshot()
+        self._last_snapshot_step = self.model.num_timesteps
         self._rearm()
 
     def _on_rollout_end(self) -> None:
-        self._snapshot()
+        if self.model.num_timesteps - self._last_snapshot_step >= 25_000:
+            self._snapshot()
+            self._last_snapshot_step = self.model.num_timesteps
         self._rearm()
 
     def _on_step(self) -> bool:
@@ -82,10 +129,8 @@ class SelfPlayCallback(BaseCallback):
 class WinRateCallback(BaseCallback):
     """Log rolling win rate to the SB3 logger (stdout + TensorBoard).
 
-    Counts battle outcomes from episode-terminal rewards: with
-    victory_value=30 in calc_reward, the terminal reward's sign is
-    decided by the battle result. (The poke-env players' own win
-    counters are useless here - env.reset() wipes them every episode.)
+    Counts actual terminal battle outcomes from info, independently of
+    reward shaping. poke-env's player counters reset every episode.
     """
 
     def __init__(self, verbose: int = 0) -> None:
@@ -96,10 +141,10 @@ class WinRateCallback(BaseCallback):
         self._rollout_wins = 0
 
     def _on_step(self) -> bool:
-        for done, reward in zip(self.locals["dones"], self.locals["rewards"]):
-            if done:
+        for done, info in zip(self.locals["dones"], self.locals["infos"]):
+            if done and info.get("battle_finished"):
                 self._rollout_battles += 1
-                self._rollout_wins += int(reward > 0)
+                self._rollout_wins += int(info.get("battle_won") is True)
         return True
 
     def _on_rollout_end(self) -> None:
@@ -123,6 +168,8 @@ def build_vec_env(
     opponent_team: str,
     n_envs: int,
     server_ports: list[int],
+    seed: int = 0,
+    obs_version: int = 5,
 ) -> VecEnv:
     """Build `n_envs` training envs, in worker processes when n_envs > 1.
 
@@ -139,6 +186,8 @@ def build_vec_env(
             opponent_name=opponent_name,
             opponent_team=opponent_team,
             server_port=server_ports[i % len(server_ports)],
+            seed=seed + i * 2,
+            obs_version=obs_version,
         )
         for i in range(n_envs)
     ]
@@ -154,17 +203,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--team",
-        default="sample_team.txt",
+        default="pool:train",
         help='Team file name under teams/, or "pool" to draw a fresh '
-        "validated team every battle. A single fixed team caps what team "
-        "preview can learn: with our six constant, one best-four is "
-        "optimal against everything - which is exactly what the first "
-        "team-preview run produced (the same four in 200 of 200 battles).",
+        "validated training team every battle; pool:eval selects held-out teams.",
     )
     parser.add_argument(
         "--opponent",
         choices=[*sorted(OPPONENTS), "self"],
-        default="max_damage",
+        default="heuristic",
         help='Scripted opponent to train against, or "self" for self-play '
         "against snapshots of the agent's own policy.",
     )
@@ -175,6 +221,10 @@ def main() -> None:
         "each battle; otherwise a team file name under teams/.",
     )
     parser.add_argument("--timesteps", type=int, default=100_000)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--league-dir", type=Path, help="Persistent snapshot pool to reuse across training phases")
+    parser.add_argument("--league-fixed", default="",
+                        help="Comma-separated saved models that always stay in the self-play pool")
     parser.add_argument(
         "--n-envs",
         type=int,
@@ -206,9 +256,8 @@ def main() -> None:
     parser.add_argument(
         "--learning-rate",
         type=float,
-        default=1e-4,
-        help="PPO learning rate (default 1e-4). SB3's 3e-4 default was too "
-        "hot for the wider obs-v4 network - approx_kl climbed to 0.26.",
+        default=3e-4,
+        help="PPO learning rate (default 3e-4); target-kl bounds updates.",
     )
     parser.add_argument(
         "--n-epochs",
@@ -243,12 +292,41 @@ def main() -> None:
         default=20_000,
         help="Save a checkpoint every N steps (0 disables).",
     )
+    parser.add_argument(
+        "--obs-version",
+        type=int,
+        choices=[5, 6],
+        default=None,
+        help="Observation version (default: the loaded model's, else 5). "
+        "Upgrade a v5 model with `python -m showdown_vgc_agent.target_policy --observation 6`.",
+    )
     args = parser.parse_args()
+
+    if args.load:
+        from showdown_vgc_agent.envs import observation_version
+
+        saved = observation_version(MaskablePPO.load(args.load, device="cpu").observation_space.shape[0])
+        if args.obs_version not in (None, saved):
+            parser.error(f"--load model uses observation v{saved}, not v{args.obs_version}")
+        args.obs_version = saved
+    args.obs_version = args.obs_version or 5
+
+    if args.n_envs < 1 or args.timesteps < 1 or (args.n_steps is not None and args.n_steps < 2):
+        parser.error("n-envs/timesteps must be positive and n-steps must be >= 2")
+    if args.checkpoint_freq < 0:
+        parser.error("checkpoint-freq must be nonnegative")
 
     n_steps = args.n_steps or max(DEFAULT_ROLLOUT_STEPS // args.n_envs, 1)
     server_ports = [int(p) for p in args.server_ports.split(",")]
+    for port in server_ports:
+        try:
+            with socket.create_connection(("localhost", port), timeout=3):
+                pass
+        except OSError as error:
+            raise RuntimeError(f"Showdown is not listening on port {port}; start the M-C server first.") from error
     env = build_vec_env(
-        args.team, args.opponent, args.opponent_team, args.n_envs, server_ports
+        args.team, args.opponent, args.opponent_team, args.n_envs, server_ports, args.seed,
+        obs_version=args.obs_version,
     )
     print(
         f"{args.n_envs} parallel env(s) over {len(server_ports)} server(s) "
@@ -262,7 +340,10 @@ def main() -> None:
         # in _setup_model(), so resuming at a different --n-envs would
         # otherwise build a buffer for the old topology.
         model = MaskablePPO.load(
-            args.load, env=env, tensorboard_log="runs", n_steps=n_steps
+            args.load, env=env, tensorboard_log="runs", n_steps=n_steps,
+            learning_rate=args.learning_rate, n_epochs=args.n_epochs,
+            target_kl=args.target_kl,
+            seed=args.seed,
         )
         print(f"Resumed from {args.load} at {model.num_timesteps} steps.")
     else:
@@ -281,6 +362,7 @@ def main() -> None:
             n_steps=n_steps,
             n_epochs=args.n_epochs,
             target_kl=args.target_kl,
+            seed=args.seed,
             policy_kwargs={
                 "features_extractor_class": VGCFeaturesExtractor,
                 "net_arch": net_arch,
@@ -288,10 +370,17 @@ def main() -> None:
         )
 
     save_path = Path(args.save_path)
+    save_path.parent.mkdir(parents=True, exist_ok=True)
+    from showdown_vgc_agent.config import BATTLE_FORMAT
+    metadata = {**vars(args), "format": BATTLE_FORMAT, "action_schema": "joint47-v1",
+                "observation_schema": f"mc-preview-v{args.obs_version}",
+                "policy_class": type(model.policy).__name__}
+    save_path.with_suffix(".run.json").write_text(json.dumps(metadata, indent=2, default=str), encoding="utf-8")
     win_cb = WinRateCallback()
     callbacks: list[BaseCallback] = [win_cb]
     if args.opponent == "self":
-        callbacks.append(SelfPlayCallback(save_path.parent / ".selfplay"))
+        callbacks.append(SelfPlayCallback(args.league_dir or save_path.parent / ".selfplay" / uuid.uuid4().hex,
+                                          fixed=[p for p in args.league_fixed.split(",") if p]))
     if args.checkpoint_freq:
         callbacks.append(
             CheckpointCallback(
@@ -312,9 +401,12 @@ def main() -> None:
     finally:
         # Always save: a 6-hour run that dies on a websocket hiccup at 90%
         # should still leave a usable model behind.
-        save_path.parent.mkdir(parents=True, exist_ok=True)
-        model.save(str(save_path))
-        env.close()
+        failed = sys.exc_info()[0] is not None
+        try:
+            save_path.parent.mkdir(parents=True, exist_ok=True)
+            model.save(str(save_path))
+        finally:
+            close_training_env(env, failed=failed)
 
     wins, battles = win_cb.totals
     print(

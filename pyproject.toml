@@ -14,6 +14,8 @@ dependencies = [
     "sb3-contrib>=2.3",
     "torch>=2.2",
     "numpy>=1.26",
+    "openpyxl>=3.1",
+    "tensorboard>=2.16",
 ]
 
 [project.optional-dependencies]
@@ -23,3 +25,6 @@ dev = [
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+showdown_vgc_agent = ["data/*.json"]

@@ -1,0 +1,48 @@
+Sneasler @ Focus Sash  
+Ability: Poison Touch  
+Jolly Nature  
+- Fake Out  
+- Close Combat  
+- Poison Jab  
+- Quick Guard  
+
+Sinistcha-Masterpiece @ Colbur Berry  
+Ability: Hospitality  
+Bold Nature  
+- Matcha Gotcha  
+- Rage Powder  
+- Trick Room  
+- Protect  
+
+Kingambit @ Life Orb  
+Ability: Defiant  
+Adamant Nature  
+- Kowtow Cleave  
+- Sucker Punch  
+- Swords Dance  
+- Protect  
+
+Floette-Eternal @ Floettite  
+Ability: Flower Veil  
+Modest Nature  
+- Moonblast  
+- Dazzling Gleam  
+- Calm Mind  
+- Protect  
+
+Delphox @ Delphoxite  
+Ability: Blaze  
+Timid Nature  
+- Heat Wave  
+- Psychic  
+- Nasty Plot  
+- Protect  
+
+Incineroar @ Sitrus Berry  
+Ability: Intimidate  
+Impish Nature  
+- Parting Shot  
+- Flare Blitz  
+- Throat Chop  
+- Fake Out  
+

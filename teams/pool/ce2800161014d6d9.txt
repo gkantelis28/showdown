@@ -1,0 +1,48 @@
+Archaludon @ Leftovers  
+Ability: Stamina  
+Bold Nature  
+- Dragon Pulse  
+- Flash Cannon  
+- Electro Shot  
+- Protect  
+
+Incineroar @ Passho Berry  
+Ability: Intimidate  
+Sassy Nature  
+- Fake Out  
+- Parting Shot  
+- Darkest Lariat  
+- Protect  
+
+Politoed @ Sitrus Berry  
+Ability: Drizzle  
+Calm Nature  
+- Perish Song  
+- Weather Ball  
+- Encore  
+- Protect  
+
+Vivillon @ Focus Sash  
+Ability: Compound Eyes  
+Timid Nature  
+- Sleep Powder  
+- Rage Powder  
+- Hurricane  
+- Protect  
+
+Rillaboom @ Eject Button  
+Ability: Grassy Surge  
+Careful Nature  
+- Fake Out  
+- Grassy Glide  
+- U-turn  
+- Protect  
+
+Gengar @ Gengarite  
+Ability: Cursed Body  
+Modest Nature  
+- Shadow Ball  
+- Sludge Bomb  
+- Perish Song  
+- Protect  
+

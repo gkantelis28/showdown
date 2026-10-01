@@ -5,20 +5,20 @@ wrapper is unchanged). The trailing CATEGORICAL block holds integer
 vocab indices that VGCFeaturesExtractor turns into learned embeddings;
 everything before it is continuous in [0, 1].
 
-  GLOBAL      (22)   weather x4, trick room, terrain x4, own side x5
+  GLOBAL      (29)   weather x4, trick room, terrain x4, own side x5
                      (tailwind/reflect/light screen/aurora veil/safeguard),
-                     opp side x5, fainted own/opp, turn
-  OWN ACTIVE  (118)  our 2 actives: 4 move slots x [9 move properties +
+                     opp side x5, fainted own/opp, turn, preview + 6 selections
+  OWN ACTIVE  (126)  our 2 actives: 4 move slots x [10 move properties +
                      effectiveness vs each opposing active], status,
                      boosts, protect counter, can_mega
-  OPP ACTIVE  (122)  their 2 actives: same move detail over *revealed*
+  OPP ACTIVE  (130)  their 2 actives: same move detail over *revealed*
                      moves, how many are revealed, status, boosts,
                      protect counter, type threat vs our actives
   ROSTER      (336)  all 6 own + 6 opp slots (BENCH INCLUDED), per mon:
                      is_active, is_revealed, is_fainted, hp_frac,
                      has_status, 5 stats, defensive_type_profile(18)
-  CATEGORICAL (40)   12 item, 12 ability, then 16 move indices (our 2
-                     actives' 4 moves, then their 2 actives' revealed 4)
+  CATEGORICAL (88)   12 item, 12 ability, 16 active move indices, then
+                     48 roster move indices (our known / their revealed moves)
 
 Own mons are fully known. Opponent mons follow closed-team-sheet rules:
 their species/typing are public from team preview, but hp/status/item/
@@ -74,7 +74,7 @@ _MAX_PROTECT_COUNTER = 3.0
 _TYPICAL_BATTLE_TURNS = 20.0
 
 # --- block sizes ---
-_GLOBAL = 4 + 1 + 4 + 5 + 5 + 2 + 1
+_GLOBAL = 4 + 1 + 4 + 5 + 5 + 2 + 1 + 1 + TEAM_SIZE
 # per move slot: the shared property scalars + effectiveness vs each foe
 _MOVE_SLOT = N_MOVE_PROPS + ACTIVE_SLOTS
 _OWN_ACTIVE = (
@@ -88,7 +88,7 @@ _ROSTER_MON = 5 + len(_STAT_KEYS) + N_TYPES  # flags/hp/status + stats + profile
 _ROSTER = 2 * TEAM_SIZE * _ROSTER_MON
 
 N_CONTINUOUS = _GLOBAL + _ACTIVE + _ROSTER
-N_MOVE_SLOTS = 2 * ACTIVE_SLOTS * MAX_MOVES_PER_POKEMON  # ours then theirs
+N_MOVE_SLOTS = (2 * ACTIVE_SLOTS + 2 * TEAM_SIZE) * MAX_MOVES_PER_POKEMON
 N_CATEGORICAL = 2 * (2 * TEAM_SIZE) + N_MOVE_SLOTS
 OBSERVATION_SIZE = N_CONTINUOUS + N_CATEGORICAL
 
@@ -97,6 +97,24 @@ OBSERVATION_SIZE = N_CONTINUOUS + N_CATEGORICAL
 ITEM_OFFSET = N_CONTINUOUS
 ABILITY_OFFSET = ITEM_OFFSET + 2 * TEAM_SIZE
 MOVE_OFFSET = ABILITY_OFFSET + 2 * TEAM_SIZE
+
+# Observation v6 appends a position block after the categorical indices,
+# so every v5 offset is unchanged and v5 models keep working. The round-8
+# audit (docs/AUDIT_ROUND8.md) found active HP only in the species-sorted
+# roster, not tied to the slot a target code refers to. Per active slot
+# (own a, own b, foe a, foe b): present, hp, speed, first turn out.
+POSITION_OFFSET = OBSERVATION_SIZE
+_POSITION_MON = 4
+N_POSITION = 2 * ACTIVE_SLOTS * _POSITION_MON
+OBSERVATION_SIZES = {5: OBSERVATION_SIZE, 6: OBSERVATION_SIZE + N_POSITION}
+
+
+def observation_version(size: int) -> int:
+    """Observation version of a policy, from its input width."""
+    for version, known in OBSERVATION_SIZES.items():
+        if known == size:
+            return version
+    raise ValueError(f"Unknown observation size {size}")
 
 
 def _effectiveness(attack_type, target) -> float:
@@ -156,14 +174,40 @@ def _opponent_roster(battle: DoubleBattle) -> list[tuple]:
     the revealed mon if it has appeared (closed sheets)."""
     revealed_by_species = {m.base_species: m for m in battle.opponent_team.values()}
     slots = []
-    for preview in battle.teampreview_opponent_team:
+    for preview in sorted(battle.teampreview_opponent_team, key=lambda m: m.species):
         slots.append((preview, revealed_by_species.get(preview.base_species)))
     return slots
 
 
-def embed_double_battle(battle: DoubleBattle) -> np.ndarray:
+def embed_double_battle(battle: DoubleBattle, version: int = 5) -> np.ndarray:
     """Feature embedding for a doubles battle state. Standalone so training
     (VGCDoublesEnv) and evaluation (PolicyPlayer) build identical inputs."""
+    features = _embed_v5(battle)
+    if version == 5:
+        return features
+    if version != 6:
+        raise ValueError(f"Unknown observation version {version}")
+    return np.concatenate([features, np.array(_embed_positions(battle), dtype=np.float32)])
+
+
+def embed_for_policy(policy, battle: DoubleBattle) -> np.ndarray:
+    """The observation version a loaded policy was trained on (v5 if it
+    does not say, e.g. a test stub)."""
+    space = getattr(policy, "observation_space", None)
+    return embed_double_battle(battle, observation_version(space.shape[0]) if space is not None else 5)
+
+
+def _embed_positions(battle: DoubleBattle) -> list[float]:
+    feats: list[float] = []
+    for mon in [*battle.active_pokemon, *battle.opponent_active_pokemon]:
+        if mon is None or mon.fainted:
+            feats.extend([0.0] * _POSITION_MON)
+            continue
+        feats.extend([1.0, mon.current_hp_fraction, _stat_norm(mon, "spe"), float(mon.first_turn)])
+    return feats
+
+
+def _embed_v5(battle: DoubleBattle) -> np.ndarray:
     cont: list[float] = []
     item_idx: list[int] = []
     ability_idx: list[int] = []
@@ -189,6 +233,8 @@ def embed_double_battle(battle: DoubleBattle) -> np.ndarray:
         cont.extend(_embed_roster_mon(mon, is_active=mon in own_actives, revealed=mon is not None))
         item_idx.append(item_index(mon) if mon else 0)
         ability_idx.append(ability_index(mon) if mon else 0)
+        roster_moves = list(mon.moves.values())[:4] if mon else []
+        move_idx.extend([move_index(m) for m in roster_moves] + [0] * (4 - len(roster_moves)))
 
     # Opponent roster (species public, rest only once revealed)
     opp_slots = _opponent_roster(battle)
@@ -205,6 +251,8 @@ def embed_double_battle(battle: DoubleBattle) -> np.ndarray:
         # Only revealed items/abilities are known under closed sheets.
         item_idx.append(item_index(revealed) if revealed is not None else 0)
         ability_idx.append(ability_index(revealed) if revealed is not None else 0)
+        roster_moves = list(revealed.moves.values())[:4] if revealed else []
+        move_idx.extend([move_index(m) for m in roster_moves] + [0] * (4 - len(roster_moves)))
 
     features = np.array(cont + item_idx + ability_idx + move_idx, dtype=np.float32)
     assert features.shape == (OBSERVATION_SIZE,), features.shape
@@ -238,6 +286,9 @@ def _embed_globals(battle: DoubleBattle) -> list[float]:
         sum(m.fainted for m in battle.team.values()) / 4.0,
         sum(m.fainted for m in battle.opponent_team.values()) / 4.0,
         min(battle.turn / _TYPICAL_BATTLE_TURNS, 1.0),
+        float(battle.teampreview),
+        *[float(m.selected_in_teampreview) for m in list(battle.team.values())[:TEAM_SIZE]],
+        *[0.0] * max(TEAM_SIZE - len(battle.team), 0),
     ]
 
 
@@ -322,10 +373,12 @@ class VGCDoublesEnv(DoublesEnv):
     only once revealed). See the module docstring for the exact layout.
     """
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, *args, obs_version: int = 5, **kwargs) -> None:
+        self._obs_version = obs_version
         super().__init__(*args, **kwargs)
-        low = np.zeros(OBSERVATION_SIZE, dtype=np.float32)
-        high = np.ones(OBSERVATION_SIZE, dtype=np.float32)
+        size = OBSERVATION_SIZES[obs_version]
+        low = np.zeros(size, dtype=np.float32)
+        high = np.ones(size, dtype=np.float32)
         # Categorical slots hold vocab indices, not [0, 1] values.
         from showdown_vgc_agent.vocab import N_ABILITIES, N_ITEMS, N_MOVES
 
@@ -338,7 +391,33 @@ class VGCDoublesEnv(DoublesEnv):
         }
 
     def embed_battle(self, battle: DoubleBattle) -> np.ndarray:
-        return embed_double_battle(battle)
+        return embed_double_battle(battle, self._obs_version)
+
+    @staticmethod
+    def action_to_order(action, battle, fake=False, strict=True):
+        if battle.teampreview:
+            from poke_env.player.battle_order import DoubleBattleOrder, SingleBattleOrder
+            team = list(battle.team.values())
+            a, b = map(int, action)
+            if a == b or not (1 <= a <= len(team) and 1 <= b <= len(team)):
+                raise ValueError(f"Invalid preview pair: {action}")
+            # Preview selections are not in-battle switches: the first two
+            # slots are marked active even before either lead is chosen.
+            return DoubleBattleOrder(SingleBattleOrder(team[a - 1]), SingleBattleOrder(team[b - 1]))
+        from showdown_vgc_agent.orders import numeric_switch_orders
+        return numeric_switch_orders(DoublesEnv.action_to_order(action, battle, fake=fake, strict=strict), battle)
+
+    @staticmethod
+    def order_to_action(order, battle, fake=False, strict=True):
+        from showdown_vgc_agent.orders import canonical_orders
+        return DoublesEnv.order_to_action(canonical_orders(order), battle, fake=fake, strict=strict)
+
+    def get_additional_info(self):
+        return {
+            agent: {"battle_won": battle.won, "battle_finished": battle.finished}
+            if battle is not None else {}
+            for agent, battle in zip(self.possible_agents, (self.battle1, self.battle2))
+        }
 
     def calc_reward(self, battle: AbstractBattle) -> float:
         return self.reward_computing_helper(

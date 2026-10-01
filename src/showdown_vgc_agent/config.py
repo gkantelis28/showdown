@@ -4,11 +4,11 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TEAMS_DIR = REPO_ROOT / "teams"
 
-# Target format: "[Gen 9 Champions] VGC 2026 Reg M-B" (champions mod:
+# Target format: "[Gen 9 Champions] VGC 2026 Reg M-C" (champions mod:
 # Mega Evolution enabled, Terastallization disabled). Regulations rotate
 # periodically - check the Showdown ladder list and update this (or
 # override via the SVA_BATTLE_FORMAT env var) when it does.
-BATTLE_FORMAT = os.environ.get("SVA_BATTLE_FORMAT", "gen9championsvgc2026regmb")
+BATTLE_FORMAT = os.environ.get("SVA_BATTLE_FORMAT", "gen9championsvgc2026regmc")
 
 
 def load_team(name: str) -> str:

@@ -41,6 +41,8 @@ const path = require('path');
 const [,, showdownDir, formatId, poolDir] = process.argv;
 const {Teams} = require(path.join(showdownDir, 'dist', 'sim', 'teams'));
 const {TeamValidator} = require(path.join(showdownDir, 'dist', 'sim', 'team-validator'));
+const {Dex} = require(path.join(showdownDir, 'dist', 'sim', 'dex'));
+if (!Dex.formats.get(formatId).exists) throw new Error('Unknown format: ' + formatId);
 const validator = TeamValidator.get(formatId);
 const results = {};
 for (const f of fs.readdirSync(poolDir).filter(f => f.endsWith('.txt')).sort()) {
@@ -73,6 +75,7 @@ def extract_links(xlsx: Path, sheet: str, column: int, header_rows: int) -> list
             continue
         seen.add(m.group(1))
         triples.append((m.group(1), m.group(0), str(evs_cell).strip() if evs_cell else ""))
+    wb.close()
     return triples
 
 
@@ -116,27 +119,38 @@ def validate_pool(showdown_dir: Path) -> dict[str, list[str]]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--xlsx", default=str(REPO_ROOT / "RegMBTeams" / "VGCPastes Repository.xlsx"))
-    parser.add_argument("--sheet", default="Champions M-B")
+    parser.add_argument("--xlsx", default=str(REPO_ROOT / "VGCPastes Repository (1).xlsx"))
+    parser.add_argument("--sheet", default="Champions M-C")
     parser.add_argument("--column", type=int, default=25, help="1-based pokepaste column (Y=25).")
     parser.add_argument("--header-rows", type=int, default=3)
     parser.add_argument("--delay", type=float, default=0.4, help="Seconds between fetches.")
     parser.add_argument(
         "--showdown-dir",
-        default=str(REPO_ROOT.parent / "pokemon-showdown"),
+        default=str(REPO_ROOT / "vendor" / "pokemon-showdown"),
         help="Local Pokemon Showdown checkout (needs built dist/).",
     )
     args = parser.parse_args()
 
     triples = extract_links(Path(args.xlsx), args.sheet, args.column, args.header_rows)
+    if not triples:
+        raise ValueError("No paste links found; refusing to replace the manifest.")
+    # Preserve historical teams and provenance, but revalidate ALL against
+    # the requested regulation. Cached M-B validation is not M-C validation.
+    manifest = POOL_DIR / "manifest.csv"
+    old = {}
+    if manifest.exists():
+        with manifest.open(newline="", encoding="utf-8") as f:
+            old = {r["id"]: r for r in csv.DictReader(f)}
+    current_ids = {pid for pid, _, _ in triples}
     fetch_errors = fetch_pool(triples, args.delay)
     problems_by_id = validate_pool(Path(args.showdown_dir))
+    triples += [(pid, r["url"], r["has_evs"]) for pid, r in old.items() if pid not in current_ids]
 
-    manifest = POOL_DIR / "manifest.csv"
     n_valid = 0
-    with manifest.open("w", newline="", encoding="utf-8") as f:
+    temporary = manifest.with_suffix(".csv.tmp")
+    with temporary.open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
-        writer.writerow(["id", "url", "has_evs", "valid", "problems"])
+        writer.writerow(["id", "url", "has_evs", "valid", "problems", "source", "format"])
         for pid, url, has_evs in triples:
             if pid in fetch_errors:
                 valid, problems = "fetch_error", fetch_errors[pid]
@@ -145,7 +159,9 @@ def main() -> None:
                 valid = "yes" if probs == [] else "no" if probs else "missing"
                 problems = "; ".join(probs or [])
                 n_valid += valid == "yes"
-            writer.writerow([pid, url, has_evs, valid, problems])
+            source = args.sheet if pid in current_ids else old[pid].get("source", "Champions M-B")
+            writer.writerow([pid, url, has_evs, valid, problems, source, BATTLE_FORMAT])
+    temporary.replace(manifest)
 
     print(f"\n{n_valid}/{len(triples)} teams valid for {BATTLE_FORMAT}.")
     if fetch_errors:

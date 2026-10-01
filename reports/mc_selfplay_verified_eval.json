@@ -1,0 +1,22 @@
+{
+  "model_path": "models/mc_selfplay_verified.zip",
+  "team": "pool:eval",
+  "battles": 1000,
+  "timeout": null,
+  "opponent_team": "pool:eval",
+  "report": "reports/mc_selfplay_verified_eval.json",
+  "concurrency": 4,
+  "server_port": 8010,
+  "seed": 0,
+  "ladder": false,
+  "vs": "heuristic",
+  "stochastic": false,
+  "format": "gen9championsvgc2026regmc",
+  "wins": 180,
+  "finished": 1000,
+  "win_rate": 0.18,
+  "wilson_95": [
+    0.1574265005851786,
+    0.20502271451011134
+  ]
+}

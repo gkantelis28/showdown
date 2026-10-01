@@ -30,7 +30,11 @@ from pathlib import Path
 from poke_env.battle import MoveCategory, PokemonType, Target
 from poke_env.data import GenData, to_id_str
 
-_VOCAB_PATH = Path(__file__).parent / "data" / "reg_mb_vocab.json"
+from showdown_vgc_agent.config import BATTLE_FORMAT
+
+_VOCAB_PATH = Path(__file__).parent / "data" / (
+    "reg_mc_vocab.json" if BATTLE_FORMAT.endswith("regmc") else "reg_mb_vocab.json"
+)
 _UNKNOWN = 0  # shared index for unknown / none
 
 _vocab = json.loads(_VOCAB_PATH.read_text())
@@ -113,7 +117,7 @@ def move_properties(move) -> list[float]:
         return [0.0] * N_MOVE_PROPS
     category = move.category
     return [
-        (move.base_power or 0) / 150.0,
+        min((move.base_power or 0) / 150.0, 1.0),
         move.accuracy if move.accuracy else 1.0,
         float(category == MoveCategory.PHYSICAL),
         float(category == MoveCategory.SPECIAL),

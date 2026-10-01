@@ -1,0 +1,15 @@
+{
+  "before": "models/mc_baseline.zip",
+  "after": "models/mc_selfplay_verified.zip",
+  "before_steps": 16384,
+  "after_steps": 49152,
+  "before_updates": 64,
+  "after_updates": 320,
+  "changed_parameters": 1307378,
+  "max_abs_parameter_change": 0.24868226051330566,
+  "all_parameters_finite": true,
+  "observation_size": [
+    709
+  ],
+  "action_count": 2209
+}

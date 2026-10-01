@@ -9,3 +9,6 @@ dist/
 models/
 replays/
 .DS_Store
+vendor/
+runs/
+Microsoft/

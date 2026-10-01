@@ -1,0 +1,48 @@
+Golisopod @ Golisopite  
+Ability: Emergency Exit  
+Adamant Nature  
+- Leech Life  
+- Drill Run  
+- Iron Head  
+- Protect  
+
+Charizard @ Charizardite Y  
+Ability: Blaze  
+Timid Nature  
+- Heat Wave  
+- Hurricane  
+- Weather Ball  
+- Protect  
+
+Politoed @ Mystic Water  
+Ability: Drizzle  
+Modest Nature  
+- Muddy Water  
+- Ice Beam  
+- Weather Ball  
+- Protect  
+
+Archaludon @ Leftovers  
+Ability: Stamina  
+Bold Nature  
+- Dragon Pulse  
+- Snarl  
+- Electro Shot  
+- Protect  
+
+Grimmsnarl @ Light Clay  
+Ability: Prankster  
+Sassy Nature  
+- Light Screen  
+- Reflect  
+- Parting Shot  
+- Spirit Break  
+
+Farigiraf @ Sitrus Berry  
+Ability: Armor Tail  
+Bold Nature  
+- Psychic  
+- Trick Room  
+- Protect  
+- Grass Knot  
+

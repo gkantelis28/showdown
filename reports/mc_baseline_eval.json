@@ -1,0 +1,21 @@
+{
+  "model_path": "models/mc_baseline.zip",
+  "team": "pool:eval",
+  "battles": 100,
+  "opponent_team": "pool:eval",
+  "report": "reports/mc_baseline_eval.json",
+  "concurrency": 4,
+  "server_port": 8010,
+  "seed": 0,
+  "ladder": false,
+  "vs": "heuristic",
+  "stochastic": false,
+  "format": "gen9championsvgc2026regmc",
+  "wins": 14,
+  "finished": 100,
+  "win_rate": 0.14,
+  "wilson_95": [
+    0.08526265754464905,
+    0.22137360383807236
+  ]
+}

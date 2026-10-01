@@ -26,8 +26,12 @@ from __future__ import annotations
 import argparse
 import asyncio
 import math
+import json
+from pathlib import Path
 
 from sb3_contrib import MaskablePPO
+
+from poke_env.ps_client import AccountConfiguration
 
 from showdown_vgc_agent.config import BATTLE_FORMAT
 from showdown_vgc_agent.players import OPPONENTS, PolicyPlayer
@@ -56,13 +60,17 @@ async def main() -> None:
     parser.add_argument("model_path", help="Path to a saved MaskablePPO model (.zip)")
     parser.add_argument(
         "--team",
-        default="sample_team.txt",
+        default="pool:eval",
         help='Team file name under teams/, or "pool" to draw a fresh '
         "validated team every battle. Match this to how the model was "
         "trained: a pool-trained policy benchmarked on one fixed team is "
         "not being measured at the task it learned.",
     )
     parser.add_argument("--battles", type=int, default=1)
+    parser.add_argument("--timeout", type=float, default=None,
+                        help="Benchmark wall-clock limit in seconds (default: max(120, battles * 30))")
+    parser.add_argument("--opponent-team", default="pool:eval")
+    parser.add_argument("--report", help="Write machine-readable benchmark results to JSON")
     parser.add_argument(
         "--concurrency",
         type=int,
@@ -98,16 +106,35 @@ async def main() -> None:
         help="Benchmark against this scripted opponent (playing pool teams).",
     )
     parser.add_argument(
+        "--vs-model",
+        default=None,
+        help="Benchmark against another saved policy (head-to-head) instead "
+        "of a scripted opponent. Observation versions may differ.",
+    )
+    parser.add_argument(
         "--stochastic",
         action="store_true",
         help="Sample actions instead of playing the argmax move.",
     )
+    parser.add_argument(
+        "--opponent-stochastic",
+        action="store_true",
+        help="With --vs-model: the opponent samples instead of playing its argmax.",
+    )
     args = parser.parse_args()
+    if args.vs and args.vs_model:
+        parser.error("choose --vs or --vs-model, not both")
+    if args.battles < 1 or args.concurrency < 1:
+        parser.error("battles and concurrency must be positive")
 
     apply_poke_env_patches()
-    team = build_team(args.team)
+    # Offset from the opponent's seed: sharing it would hand both sides
+    # the same sequence and turn every benchmark battle into a mirror.
+    team = build_team(args.team, seed=args.seed + 10_000)
     server = localhost_server(args.server_port)
     player = PolicyPlayer(
+        # Random suffixes: concurrent benchmarks on one server must not share logins.
+        account_configuration=AccountConfiguration.generate("Policy", rand=True),
         policy=MaskablePPO.load(args.model_path).policy,
         deterministic=not args.stochastic,
         battle_format=BATTLE_FORMAT,
@@ -116,14 +143,17 @@ async def main() -> None:
         max_concurrent_battles=args.concurrency,
     )
 
-    if args.vs:
-        opponent = OPPONENTS[args.vs](
-            battle_format=BATTLE_FORMAT,
-            team=RandomPoolTeambuilder(seed=args.seed),
-            server_configuration=server,
-            max_concurrent_battles=args.concurrency,
-        )
-        await player.battle_against(opponent, n_battles=args.battles)
+    if args.vs or args.vs_model:
+        common = dict(account_configuration=AccountConfiguration.generate("Opponent", rand=True),
+                      battle_format=BATTLE_FORMAT, team=build_team(args.opponent_team, seed=args.seed),
+                      server_configuration=server, max_concurrent_battles=args.concurrency)
+        if args.vs_model:
+            opponent = PolicyPlayer(policy=MaskablePPO.load(args.vs_model, device="cpu").policy,
+                                    deterministic=not args.opponent_stochastic, **common)
+        else:
+            opponent = OPPONENTS[args.vs](**common)
+        await asyncio.wait_for(player.battle_against(opponent, n_battles=args.battles),
+            timeout=args.timeout or max(120, args.battles * 30))
     elif args.ladder:
         await player.ladder(args.battles)
     else:
@@ -137,6 +167,12 @@ async def main() -> None:
         f"Won {won} / {finished} battles ({win_rate:.1%}, "
         f"95% CI {lo:.1%}-{hi:.1%})."
     )
+    if args.report:
+        path = Path(args.report)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({**vars(args), "format": BATTLE_FORMAT,
+            "wins": won, "finished": finished, "win_rate": win_rate,
+            "wilson_95": [lo, hi]}, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":
