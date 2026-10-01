@@ -108,3 +108,17 @@ def test_widening_upgrade_preserves_the_policy(tmp_path):
     assert widened.observation_space.shape == (E.OBSERVATION_SIZES[6],)
     assert tuple(widened.target_gate.weight.shape)[0] == 6
     assert torch.allclose(before, after, atol=1e-6)
+
+def test_v7_damage_features_follow_the_block():
+    obs = np.concatenate([observation_with_move(OWN_A, 2, 0.6, 1.0, 1.0, spread=1.0),
+                          np.zeros(E.N_DAMAGE, dtype=np.float32)])
+    i = E.DAMAGE_OFFSET + 0 * 8 + 2 * 2  # slot a, move 2
+    obs[i], obs[i + 1] = 0.3, 0.6                                 # vs foe a, foe b
+    obs[i + E._DAMAGE_PAIRS], obs[i + 1 + E._DAMAGE_PAIRS] = 0.0, 1.0  # KO only foe b
+    phi = slot_option_features(torch.tensor(obs)[None], 0)[0]
+    assert phi.shape == (47, 7)
+    at_a, at_b, spread = 7 + 5 * 2 + 3, 7 + 5 * 2 + 4, 7 + 5 * 2 + 2
+    assert torch.isclose(phi[at_a, 5], torch.tensor(0.3)) and phi[at_a, 6] == 0
+    assert torch.isclose(phi[at_b, 5], torch.tensor(0.6)) and phi[at_b, 6] == 1
+    assert torch.isclose(phi[spread, 5], torch.tensor(0.9)) and phi[spread, 6] == 1
+    assert torch.equal(phi[at_b + 20], phi[at_b])

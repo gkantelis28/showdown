@@ -30,10 +30,11 @@ def select_checkpoint(results):
         results[name]["max_damage/deterministic"]["win_rate"]))
 
 
-def evaluate(directory, label, model, seeds, port):
+def evaluate(directory, label, model, seeds, port,
+             opponents=("heuristic", "max_damage"), modes=(False, True)):
     result = {}
-    for opponent in ("heuristic", "max_damage"):
-        for stochastic in (False, True):
+    for opponent in opponents:
+        for stochastic in modes:
             mode = "sampled" if stochastic else "deterministic"
             reports = []
             for seed in seeds:

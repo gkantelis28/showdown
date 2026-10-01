@@ -74,6 +74,8 @@ def main() -> None:
     ev.add_argument("label")
     ev.add_argument("model", type=Path)
     ev.add_argument("--port", type=int, default=8021)
+    ev.add_argument("--opponents", default="heuristic,max_damage")
+    ev.add_argument("--deterministic-only", action="store_true")
     sub.add_parser("compare")
     pr = sub.add_parser("pair")
     pr.add_argument("treatment")
@@ -82,10 +84,12 @@ def main() -> None:
     if args.command == "eval":
         directory = (DIRECTORY / "eval").resolve()
         directory.mkdir(parents=True, exist_ok=True)
-        result = evaluate(directory, args.label, args.model.resolve(), SEEDS, args.port)
+        result = evaluate(directory, args.label, args.model.resolve(), SEEDS, args.port,
+                          opponents=args.opponents.split(","),
+                          modes=(False,) if args.deterministic_only else (False, True))
         path = DIRECTORY / "evaluations.json"
         results = json.loads(path.read_text()) if path.exists() else {}
-        results[args.label] = result
+        results[args.label] = {**results.get(args.label, {}), **result}
         write_json(path, results)
         print(json.dumps(result, indent=2))
     elif args.command == "pair":

@@ -170,6 +170,8 @@ def build_vec_env(
     server_ports: list[int],
     seed: int = 0,
     obs_version: int = 5,
+    league_anchor: str = "heuristic",
+    anchor_share: float = 0.2,
 ) -> VecEnv:
     """Build `n_envs` training envs, in worker processes when n_envs > 1.
 
@@ -188,6 +190,8 @@ def build_vec_env(
             server_port=server_ports[i % len(server_ports)],
             seed=seed + i * 2,
             obs_version=obs_version,
+            league_anchor=league_anchor,
+            anchor_share=anchor_share,
         )
         for i in range(n_envs)
     ]
@@ -223,6 +227,10 @@ def main() -> None:
     parser.add_argument("--timesteps", type=int, default=100_000)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--league-dir", type=Path, help="Persistent snapshot pool to reuse across training phases")
+    parser.add_argument("--league-anchor", choices=sorted(OPPONENTS), default="heuristic",
+                        help="Scripted player mixed into self-play (default heuristic)")
+    parser.add_argument("--anchor-share", type=float, default=0.2,
+                        help="Share of self-play battles against the scripted anchor (default 0.2)")
     parser.add_argument("--league-fixed", default="",
                         help="Comma-separated saved models that always stay in the self-play pool")
     parser.add_argument(
@@ -295,7 +303,7 @@ def main() -> None:
     parser.add_argument(
         "--obs-version",
         type=int,
-        choices=[5, 6],
+        choices=[5, 6, 7],
         default=None,
         help="Observation version (default: the loaded model's, else 5). "
         "Upgrade a v5 model with `python -m showdown_vgc_agent.target_policy --observation 6`.",
@@ -326,7 +334,7 @@ def main() -> None:
             raise RuntimeError(f"Showdown is not listening on port {port}; start the M-C server first.") from error
     env = build_vec_env(
         args.team, args.opponent, args.opponent_team, args.n_envs, server_ports, args.seed,
-        obs_version=args.obs_version,
+        obs_version=args.obs_version, league_anchor=args.league_anchor, anchor_share=args.anchor_share,
     )
     print(
         f"{args.n_envs} parallel env(s) over {len(server_ports)} server(s) "

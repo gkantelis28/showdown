@@ -17,7 +17,7 @@ import random
 import numpy as np
 from gymnasium.spaces import Discrete
 from showdown_vgc_agent.joint_actions import decode_action, joint_mask
-from poke_env.battle import DoubleBattle, Move
+from poke_env.battle import DoubleBattle, Move, MoveCategory, Target
 from poke_env.player import MaxBasePowerPlayer, Player, RandomPlayer, SimpleHeuristicsPlayer
 from poke_env.player.battle_order import BattleOrder, DoubleBattleOrder
 
@@ -66,10 +66,130 @@ class SafeRandomPlayer(RandomPlayer):
         return numeric_switch_orders(super().choose_move(battle), battle)
 
 
+class DamagePlayer(Player):
+    """A damage-calculator greedy player: a harder benchmark and training
+    opponent than poke-env's baselines, which ignore stats, items, HP and
+    Protect.
+
+    Per slot it scores each legal (move, target) by expected damage from
+    damage.py, capped at the target's remaining HP plus a knock-out bonus
+    (spread moves count both foes, minus damage to its own partner). It
+    avoids sending a second attack into a foe its partner already knocks
+    out, uses Fake Out on a mon's first turn, Protects (with probability
+    PROTECT_PROB) when a foe threatens a knock-out and it did not Protect
+    last turn, and Mega Evolves at the first chance. Preview is random,
+    like the other scripted players, so it measures in-battle play.
+    """
+
+    PROTECT_PROB = 0.7
+    KO_BONUS = 0.5
+
+    def __init__(self, *args, seed=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._rng = random.Random(seed)
+
+    def choose_move(self, battle):
+        if not isinstance(battle, DoubleBattle):
+            return self.choose_random_move(battle)
+        try:
+            return numeric_switch_orders(self._choose(battle), battle)
+        except Exception:  # never let a scoring gap forfeit a benchmark turn
+            return numeric_switch_orders(self.choose_random_doubles_move(battle), battle)
+
+    def _choose(self, battle):
+        from poke_env.player.battle_order import PassBattleOrder
+        from showdown_vgc_agent import damage as D
+
+        foes = battle.opponent_active_pokemon
+        orders, taken, knocked_out = [], set(), set()
+        mega_used = False
+        with D.filled_stats(battle):
+            for pos, mon in enumerate(battle.active_pokemon):
+                if battle.force_switch[pos] or (mon is None and battle.available_switches[pos]):
+                    choice = self._best_switch(battle, pos, taken, D)
+                    if choice is None:
+                        orders.append(PassBattleOrder())
+                    else:
+                        taken.add(choice.species)
+                        orders.append(self.create_order(choice))
+                    continue
+                if mon is None or not battle.available_moves[pos] or any(battle.force_switch):
+                    orders.append(PassBattleOrder())
+                    continue
+                move, target, kos = self._best_move(battle, pos, mon, foes, knocked_out, D)
+                knocked_out |= kos
+                mega = battle.can_mega_evolve[pos] and not mega_used and move.category != MoveCategory.STATUS
+                mega_used |= mega
+                orders.append(self.create_order(move, move_target=target, mega=mega))
+        return DoubleBattleOrder(orders[0], orders[1])
+
+    def _best_move(self, battle, pos, mon, foes, knocked_out, D):
+        ally = battle.active_pokemon[1 - pos]
+        best, best_score = None, -1e9
+        threat = max((D.ko_score(D.hit(battle, foe, mon, m), mon.current_hp_fraction)
+                      for foe in foes if foe is not None and not foe.fainted
+                      for m in D.threat_moves(foe)), default=0.0)
+        for move in battle.available_moves[pos]:
+            targets = battle.get_possible_showdown_targets(move, mon) or [0]
+            for target in targets:
+                score, kos = self._score(battle, mon, ally, move, target, foes, knocked_out, threat, D)
+                if score > best_score:
+                    best, best_score = (move, target, kos), score
+        return best
+
+    def _score(self, battle, mon, ally, move, target, foes, knocked_out, threat, D):
+        if move.is_protect_move:
+            if threat >= 0.5 and not mon.protect_counter and self._rng.random() < self.PROTECT_PROB:
+                return 10.0, set()
+            return -1.0, set()
+        if move.id == "fakeout":
+            if mon.first_turn and target in (1, 2) and foes[target - 1] is not None:
+                h = D.hit(battle, mon, foes[target - 1], move)
+                return (0.9 if h.high > 0 else -1.0), set()
+            return -1.0, set()
+        if move.category == MoveCategory.STATUS:
+            return 0.0, set()
+        accuracy = move.accuracy if isinstance(move.accuracy, float) else 1.0
+        spread = move.target in (Target.ALL_ADJACENT, Target.ALL_ADJACENT_FOES)
+        victims = [i for i in (0, 1) if spread or target == i + 1]
+        score, kos = 0.0, set()
+        for i in victims:
+            foe = foes[i]
+            if foe is None or foe.fainted:
+                continue
+            h = D.hit(battle, mon, foe, move)
+            value = min(h.mean, foe.current_hp_fraction) + self.KO_BONUS * D.ko_score(h, foe.current_hp_fraction)
+            if i in knocked_out:
+                value *= 0.2  # partner already takes this foe
+            score += value
+            if D.ko_score(h, foe.current_hp_fraction) == 1.0:
+                kos.add(i)
+        if move.target == Target.ALL_ADJACENT and ally is not None and not ally.fainted:
+            score -= 1.5 * min(D.hit(battle, mon, ally, move).mean, ally.current_hp_fraction)
+        return score * accuracy, kos
+
+    def _best_switch(self, battle, pos, taken, D):
+        options = [m for m in battle.available_switches[pos] if m.species not in taken]
+        foes = [f for f in battle.opponent_active_pokemon if f is not None and not f.fainted]
+        if not options:
+            return None
+
+        def matchup(mon):
+            out = max((D.hit(battle, mon, f, m).mean for f in foes for m in mon.moves.values()), default=0.0)
+            inc = max((D.hit(battle, f, mon, m).mean for f in foes for m in D.threat_moves(f)), default=0.0)
+            return out - inc
+
+        return max(options, key=matchup)
+
+    def teampreview(self, battle):
+        return self.random_teampreview(battle)
+
+
 OPPONENTS = {
     "random": SafeRandomPlayer,
     "max_damage": MegaMaxBasePowerPlayer,
     "heuristic": MegaSimpleHeuristicsPlayer,
+    "damage": DamagePlayer,
 }
 
 
@@ -178,10 +298,13 @@ class PolicyPlayer(Player):
 class LeaguePlayer(PolicyPlayer):
     """Frozen policy opponents with a scripted anchor to limit forgetting."""
 
-    def __init__(self, seed=None, **kwargs):
+    def __init__(self, seed=None, anchor: str = "heuristic", anchor_share: float = 0.2, **kwargs):
         super().__init__(**kwargs)
-        self._anchor = MegaSimpleHeuristicsPlayer(
+        if not 0 <= anchor_share <= 1:
+            raise ValueError("anchor_share must be between zero and one")
+        self._anchor = OPPONENTS[anchor](
             battle_format=kwargs.get("battle_format"), start_listening=False)
+        self._anchor_share = anchor_share
         self._rng = random.Random(seed)
         self._match = None
         self._use_snapshot = True
@@ -189,7 +312,7 @@ class LeaguePlayer(PolicyPlayer):
     def _select_opponent(self, battle):
         if self._match != battle.battle_tag:
             self._match = battle.battle_tag
-            self._use_snapshot = self._rng.random() < 0.8
+            self._use_snapshot = self._rng.random() >= self._anchor_share
 
     def choose_move(self, battle):
         self._select_opponent(battle)

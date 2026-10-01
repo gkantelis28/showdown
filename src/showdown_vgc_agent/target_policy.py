@@ -39,8 +39,10 @@ from showdown_vgc_agent import envs as E
 from showdown_vgc_agent.joint_actions import SLOT_ACTIONS
 
 N_TARGET_FEATURES = 5
-# Observation v6 adds the target foe's hp, bound to its slot.
+# Observation v6 adds the target foe's hp, bound to its slot; v7 adds
+# expected damage relative to the target's remaining hp and a KO score.
 N_TARGET_FEATURES_V6 = 6
+N_TARGET_FEATURES_V7 = 7
 _OWN_ACTIVE = [E._GLOBAL + i * E._OWN_ACTIVE for i in range(E.ACTIVE_SLOTS)]
 # move_properties layout (vocab.py): base power, accuracy, ..., spread at 6.
 _BP, _ACC, _SPREAD = 0, 1, 6
@@ -48,18 +50,20 @@ _SPREAD_MODIFIER = 0.75
 
 
 def n_target_features(observation_size: int) -> int:
-    return N_TARGET_FEATURES_V6 if E.observation_version(observation_size) >= 6 else N_TARGET_FEATURES
+    return {5: N_TARGET_FEATURES, 6: N_TARGET_FEATURES_V6, 7: N_TARGET_FEATURES_V7}[
+        E.observation_version(observation_size)]
 
 
 def slot_option_features(obs: torch.Tensor, slot: int) -> torch.Tensor:
-    """(batch, 47, F) features of each of a slot's actions; F is 5, or 6
-    with observation v6.
+    """(batch, 47, F) features of each of a slot's actions; F is 5, 6 with
+    observation v6, or 7 with v7.
 
     Pass and switches get zeros. Move actions 7-26 and their Mega twins
     27-46 share features: move k = (a - 7) % 20 // 5, target (a - 7) % 5 - 2.
     """
     batch = obs.shape[0]
     n = n_target_features(obs.shape[1])
+    version = E.observation_version(obs.shape[1])
     features = obs.new_zeros(batch, 4, 5, n)
     for k in range(E.MAX_MOVES_PER_POKEMON):
         base = _OWN_ACTIVE[slot] + k * E._MOVE_SLOT
@@ -73,10 +77,20 @@ def slot_option_features(obs: torch.Tensor, slot: int) -> torch.Tensor:
             features[:, k, j, 0] = power * mine / 2.0
             features[:, k, j, 1] = (mine - other) / 4.0
             features[:, k, j, 2] = damaging * (mine == 0).float() * (other > 0).float()
-            if n > N_TARGET_FEATURES:
+            if version == 6:
                 hp = obs[:, E.POSITION_OFFSET + (2 + foe) * E._POSITION_MON + 1]
                 features[:, k, j, 5] = damaging * hp
+            elif version == 7:
+                i = E.DAMAGE_OFFSET + slot * 8 + k * 2 + foe
+                features[:, k, j, 5] = obs[:, i]
+                features[:, k, j, 6] = obs[:, i + E._DAMAGE_PAIRS]
         features[:, k, 2, 4] = spread * power * _SPREAD_MODIFIER * eff.sum(dim=1) / 2.0
+        if version == 7:
+            # Spread moves (target code 0): the damage block already applies
+            # the spread modifier per foe; credit both foes.
+            i = E.DAMAGE_OFFSET + slot * 8 + k * 2
+            features[:, k, 2, 5] = spread * (obs[:, i] + obs[:, i + 1])
+            features[:, k, 2, 6] = spread * (obs[:, i + E._DAMAGE_PAIRS] + obs[:, i + 1 + E._DAMAGE_PAIRS])
         features[:, k, 0, 3] = damaging  # target -2 / -1: own side
         features[:, k, 1, 3] = damaging
     moves = features.reshape(batch, 20, n)

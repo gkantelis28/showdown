@@ -144,6 +144,8 @@ def make_env(
     torch_threads: int = 1,
     seed: int | None = None,
     obs_version: int = 5,
+    league_anchor: str = "heuristic",
+    anchor_share: float = 0.2,
 ) -> gym.Env:
     """Build one fully wrapped training env. Runs inside the worker."""
     import torch
@@ -187,6 +189,8 @@ def make_env(
         # opponent rather than one farmable deterministic line.
         opponent = LeaguePlayer(
             seed=seed,
+            anchor=league_anchor,
+            anchor_share=anchor_share,
             deterministic=False,
             battle_format=BATTLE_FORMAT,
             start_listening=False,

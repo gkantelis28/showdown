@@ -106,7 +106,16 @@ MOVE_OFFSET = ABILITY_OFFSET + 2 * TEAM_SIZE
 POSITION_OFFSET = OBSERVATION_SIZE
 _POSITION_MON = 4
 N_POSITION = 2 * ACTIVE_SLOTS * _POSITION_MON
-OBSERVATION_SIZES = {5: OBSERVATION_SIZE, 6: OBSERVATION_SIZE + N_POSITION}
+# Observation v7 instead appends a damage block (damage.py): for own slot
+# p, move k, foe t at p*8 + k*2 + t, expected damage relative to the
+# foe's remaining HP, then the same layout of KO scores; then, for foe f
+# against own slot p at f*2 + p, its best threat relative to our
+# remaining HP, then those threats' KO scores.
+DAMAGE_OFFSET = OBSERVATION_SIZE
+_DAMAGE_PAIRS = ACTIVE_SLOTS * MAX_MOVES_PER_POKEMON * ACTIVE_SLOTS
+_THREAT_PAIRS = ACTIVE_SLOTS * ACTIVE_SLOTS
+N_DAMAGE = 2 * _DAMAGE_PAIRS + 2 * _THREAT_PAIRS
+OBSERVATION_SIZES = {5: OBSERVATION_SIZE, 6: OBSERVATION_SIZE + N_POSITION, 7: OBSERVATION_SIZE + N_DAMAGE}
 
 
 def observation_version(size: int) -> int:
@@ -185,9 +194,44 @@ def embed_double_battle(battle: DoubleBattle, version: int = 5) -> np.ndarray:
     features = _embed_v5(battle)
     if version == 5:
         return features
-    if version != 6:
+    if version == 6:
+        extra = _embed_positions(battle)
+    elif version == 7:
+        extra = _embed_damage(battle)
+    else:
         raise ValueError(f"Unknown observation version {version}")
-    return np.concatenate([features, np.array(_embed_positions(battle), dtype=np.float32)])
+    return np.concatenate([features, np.array(extra, dtype=np.float32)])
+
+
+def _embed_damage(battle: DoubleBattle) -> list[float]:
+    from showdown_vgc_agent import damage as D
+
+    rel, ko = [0.0] * _DAMAGE_PAIRS, [0.0] * _DAMAGE_PAIRS
+    threat, threat_ko = [0.0] * _THREAT_PAIRS, [0.0] * _THREAT_PAIRS
+    own, foes = battle.active_pokemon, battle.opponent_active_pokemon
+    live = lambda mon: mon is not None and not mon.fainted  # noqa: E731
+    with D.filled_stats(battle):
+        for p, mon in enumerate(own):
+            if not live(mon):
+                continue
+            # Same move order as the action encoding and the active block.
+            for k, move in enumerate(list(mon.moves.values())[:MAX_MOVES_PER_POKEMON]):
+                for t, foe in enumerate(foes):
+                    if live(foe):
+                        h = D.hit(battle, mon, foe, move)
+                        i = p * 8 + k * 2 + t
+                        rel[i] = D.relative(h, foe.current_hp_fraction)
+                        ko[i] = D.ko_score(h, foe.current_hp_fraction)
+        for f, foe in enumerate(foes):
+            if not live(foe):
+                continue
+            moves = D.threat_moves(foe)
+            for p, mon in enumerate(own):
+                if live(mon):
+                    best = max((D.hit(battle, foe, mon, m) for m in moves), key=lambda h: h.mean, default=D.NO_HIT)
+                    threat[f * 2 + p] = D.relative(best, mon.current_hp_fraction)
+                    threat_ko[f * 2 + p] = D.ko_score(best, mon.current_hp_fraction)
+    return rel + ko + threat + threat_ko
 
 
 def embed_for_policy(policy, battle: DoubleBattle) -> np.ndarray:
