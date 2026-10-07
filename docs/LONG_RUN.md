@@ -59,6 +59,61 @@ One Showdown server tops out near 147 steps/s. With 4 envs on a loaded
 steps/hour, so a 500k round plus its ~20 min of evaluation takes roughly
 1.5-2.5 h. Freeing memory (other applications) allows `--n-envs 8`.
 
+## First run (models/league_run, Sep 30 - Oct 1)
+
+The run started from the v5 control (6.5M steps) and trained 500k steps
+per round. Round 1 was promoted (head-to-head 53.9% vs the start).
+Rounds 2-5 stayed at 50.4-51.4% head-to-head against round 1, so the run
+stopped after four rounds without a promotion (9.5M steps). Behaviour per
+round: more-effective targeting rose from 96% to 99%; switching stayed
+near zero; Protect-after-Protect rose from 14% to 30-39%.
+
+Independent confirmation on team seeds 909 and 910, never used for
+training or selection (2,000 games per cell, deterministic):
+
+| Model | vs heuristic | vs max-damage | vs round 8, head-to-head |
+| --- | ---: | ---: | ---: |
+| Round 8 | 39.0% | 57.8% | |
+| League start | 51.9% | 70.8% | |
+| Round 1 (champion) | 54.7% | 72.6% | 65.9% |
+| Round 5 | 56.4% | 74.0% | |
+
+Against the damage-calculator player (400 games, seed 909), round 8 won
+29.0% and round 1 won 41.2%. Total progress over round 8 is large and
+confirmed. Within the run, gains after round 1 were small: round 5 is
+1-2 points better than round 1 against the bots and level with it
+head-to-head. That is the plateau the damage experiment
+(`models/damage_branch/experiment.json`) targets.
+
+## Damage experiment (Oct 1, models/damage_branch)
+
+The protocol is in `experiment.json`, written before training. Three
+250k-step arms from round 1 with identical settings; deterministic,
+2,000 games per cell (seeds 303 and 404):
+
+| Arm | vs DamagePlayer (primary) | vs heuristic | vs max-damage |
+| --- | ---: | ---: | ---: |
+| Round 1 (start) | 41.2% | 53.8% | 74.0% |
+| A: control | 43.8% | 53.0% | 71.5% |
+| B: observation v7 (damage block) | 42.9% | 56.0% | 76.4% |
+| C: DamagePlayer as 50% anchor | 42.6% | 56.3% | 72.9% |
+
+Neither B nor C beats the control on the primary metric (B −0.95 points,
+p = 0.54; C −1.25), so the rule says no demonstrated improvement.
+
+B changed behaviour in the intended direction (400-battle audits vs
+heuristic, A vs B):
+- weaker foe targeted at a 50-point HP gap: 54% → 74%;
+- low-HP foe left alone for a healthy one: 1.3% → 0.1%;
+- no-effect moves: 4.0% → 2.4%;
+- Protect after Protect: 10% → 6%.
+
+B also gains against the exploitable bots (max-damage +5.0 points,
+p = 0.0004; heuristic +3.1, p = 0.053), but not against the one
+opponent that plays sensibly. C changed none of these. Every model still
+loses about 57% of games to DamagePlayer, so the next step is an audit of
+those losses (`loss_report.py`), not another representation guess.
+
 ## Evidence standard
 
 Promotions use the fixed seed 303 sequence many times, so the final
