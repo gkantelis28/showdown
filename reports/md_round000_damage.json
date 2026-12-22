@@ -1,0 +1,24 @@
+{
+  "model_path": "models/md_league/round_000.zip",
+  "team": "pool:eval",
+  "battles": 1000,
+  "timeout": null,
+  "opponent_team": "pool:eval",
+  "report": "reports/md_round000_damage.json",
+  "concurrency": 4,
+  "server_port": 8010,
+  "seed": 909,
+  "ladder": false,
+  "vs": "damage",
+  "vs_model": null,
+  "stochastic": false,
+  "opponent_stochastic": false,
+  "format": "gen9championsvgc2026regmd",
+  "wins": 418,
+  "finished": 1000,
+  "win_rate": 0.418,
+  "wilson_95": [
+    0.38780002102026195,
+    0.44882759034790615
+  ]
+}

@@ -20,7 +20,13 @@ teams (1,000 games each, deterministic, seed 909):
 | Max-damage | 67.6% | 64.6-70.4% |
 
 These are the baseline for M-D fine-tuning. The team pool changed, so they are
-not comparable with M-C numbers. No M-D training has been run.
+not comparable with M-C numbers.
+
+One 500,000-step M-D league round (`models/md_league`) did not earn a
+promotion: 51.8% head-to-head against the carried champion (95% interval
+48.7-54.9%), 52.0% vs heuristic (start 51.9%), 70.3% vs max-damage (start
+70.7%) on seed 303, and 41.8% vs DamagePlayer on seed 909 (start 39.5%). None
+of these differences is larger than noise. The carried model is still champion.
 
 Earlier M-C work: [loss analysis and preview experiment](docs/LOSS_ANALYSIS.md)
 and [league results](docs/LONG_RUN.md). High-level competitive strength has not
