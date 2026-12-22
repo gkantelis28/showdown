@@ -1,0 +1,161 @@
+{
+  "analysis_code_sha256": "4cf3233e0051a2c723821d15b05675a82df14a658c95eeb8cebad00c6c34baa5",
+  "runs": [
+    {
+      "directory": "models\\audit\\loss_20261111_r1_damage",
+      "report": "reports/loss_20261111_damage.json",
+      "summary": {
+        "model_path": "models/league_run/round_001.zip",
+        "vs": "damage",
+        "battles": "400",
+        "seed": "1102",
+        "team": "pool:eval",
+        "opponent_team": "pool:eval",
+        "concurrency": "8",
+        "server_port": "8040",
+        "stochastic": "False",
+        "out": "models\\audit\\loss_20261111_r1_damage",
+        "timeout": "2400.0",
+        "format": "gen9championsvgc2026regmc",
+        "wins": 170,
+        "finished": 400,
+        "win_rate": 0.425,
+        "wilson_95": [
+          0.3774935293944863,
+          0.4739333666954657
+        ]
+      },
+      "model_sha256": "8282905022636aff81588c01dda9f1b256738ebf34bd677e8ce0b8a07cec7764",
+      "recording_sha256": {
+        "battles.jsonl": "17187da04de7866fbdfd6f33058b35331e58c6f7e0cc839986d7e61b3ec4ed2b",
+        "decisions.jsonl": "0acecf7f6efaa588d5417116e44bc52fdf35ffc9bbe739a3f492e83c4353708a"
+      }
+    },
+    {
+      "directory": "models\\audit\\loss_20261111_A_control_retry_damage",
+      "report": "reports/loss_20261111_damage.json",
+      "summary": {
+        "model_path": "models/damage_branch/A_control.zip",
+        "vs": "damage",
+        "battles": "400",
+        "seed": "1102",
+        "team": "pool:eval",
+        "opponent_team": "pool:eval",
+        "concurrency": "4",
+        "server_port": "8040",
+        "stochastic": "False",
+        "preview": "learned",
+        "torch_threads": "1",
+        "out": "models\\audit\\loss_20261111_A_control_retry_damage",
+        "timeout": "1800.0",
+        "format": "gen9championsvgc2026regmc",
+        "wins": 166,
+        "finished": 400,
+        "win_rate": 0.415,
+        "wilson_95": [
+          0.36774522964195816,
+          0.46387191925998755
+        ]
+      },
+      "model_sha256": "e60d409694bcc5a2e75118d010dcc468e02ab6ea7d46be4683c30c594a3c1252",
+      "recording_sha256": {
+        "battles.jsonl": "ce16a0e8078135c415ec9afcd3abd56be2bdb919360d81463f865e5179784686",
+        "decisions.jsonl": "f49066030c16a1b42ad963864e5ab0bd7558369244aa3aadebdb02259ee354d4"
+      }
+    },
+    {
+      "directory": "models\\audit\\loss_20261111_B_v7_damage",
+      "report": "reports/loss_20261111_damage.json",
+      "summary": {
+        "model_path": "models/damage_branch/B_v7.zip",
+        "vs": "damage",
+        "battles": "400",
+        "seed": "1102",
+        "team": "pool:eval",
+        "opponent_team": "pool:eval",
+        "concurrency": "4",
+        "server_port": "8040",
+        "stochastic": "False",
+        "out": "models\\audit\\loss_20261111_B_v7_damage",
+        "timeout": "2400.0",
+        "format": "gen9championsvgc2026regmc",
+        "wins": 181,
+        "finished": 400,
+        "win_rate": 0.4525,
+        "wilson_95": [
+          0.40440392129266217,
+          0.5014997795643075
+        ]
+      },
+      "model_sha256": "2ed0cff502dceca74394a3ebaba4cf05d1a48da0446ca32c8fb863ed6b019f6b",
+      "recording_sha256": {
+        "battles.jsonl": "05b1ccf675012b75e60fd4f024497f0036354c727f0b91090a70a34932d828ed",
+        "decisions.jsonl": "e7324c712effee88a96c7c04d1511d5d33f3affa9f03d91cfc72614db95e7d16"
+      }
+    },
+    {
+      "directory": "models\\audit\\preview_20261111_learned",
+      "report": "reports/preview_ablation_20261111_loss.json",
+      "summary": {
+        "model_path": "models/league_run/round_001.zip",
+        "vs": "damage",
+        "battles": "1000",
+        "seed": "1103",
+        "team": "pool:eval",
+        "opponent_team": "pool:eval",
+        "concurrency": "4",
+        "server_port": "8040",
+        "stochastic": "False",
+        "preview": "learned",
+        "torch_threads": "1",
+        "out": "models\\audit\\preview_20261111_learned",
+        "timeout": "2400.0",
+        "format": "gen9championsvgc2026regmc",
+        "wins": 429,
+        "finished": 1000,
+        "win_rate": 0.429,
+        "wilson_95": [
+          0.3986529724475016,
+          0.4598904471517659
+        ]
+      },
+      "model_sha256": "8282905022636aff81588c01dda9f1b256738ebf34bd677e8ce0b8a07cec7764",
+      "recording_sha256": {
+        "battles.jsonl": "41e1d2cdf405c461942c94b5c4755d825c158391dda0ba4bb8d1f0a95e577576",
+        "decisions.jsonl": "14274e5b4337bc49b633ae18e2667070340db5e2dab13a0fd76117a752792a1f"
+      }
+    },
+    {
+      "directory": "models\\audit\\preview_20261111_random",
+      "report": "reports/preview_ablation_20261111_loss.json",
+      "summary": {
+        "model_path": "models/league_run/round_001.zip",
+        "vs": "damage",
+        "battles": "1000",
+        "seed": "1103",
+        "team": "pool:eval",
+        "opponent_team": "pool:eval",
+        "concurrency": "4",
+        "server_port": "8040",
+        "stochastic": "False",
+        "preview": "random",
+        "torch_threads": "1",
+        "out": "models\\audit\\preview_20261111_random",
+        "timeout": "2400.0",
+        "format": "gen9championsvgc2026regmc",
+        "wins": 378,
+        "finished": 1000,
+        "win_rate": 0.378,
+        "wilson_95": [
+          0.3484671638540017,
+          0.4084665994010776
+        ]
+      },
+      "model_sha256": "8282905022636aff81588c01dda9f1b256738ebf34bd677e8ce0b8a07cec7764",
+      "recording_sha256": {
+        "battles.jsonl": "5b7686e1e983e31c09d7c795eccc31ed656c1b83d637f35184ff85dd3892330d",
+        "decisions.jsonl": "813cf1becbb555493372482fbf4a9043c052e5058375ecfa4309c2f385f1db01"
+      }
+    }
+  ]
+}

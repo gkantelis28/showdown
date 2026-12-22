@@ -27,6 +27,8 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import random
+import uuid
 from pathlib import Path
 
 import numpy as np
@@ -118,6 +120,8 @@ def describe_order(order, battle: DoubleBattle) -> list[dict]:
 class AuditSink:
     def __init__(self, out: Path) -> None:
         self.out = out
+        if any((out / name).exists() for name in ("decisions.jsonl", "battles.jsonl")):
+            raise FileExistsError(f"Audit output already exists: {out}; choose a fresh directory")
         (out / "logs").mkdir(parents=True, exist_ok=True)
         self._decisions = (out / "decisions.jsonl").open("w", encoding="utf-8")
         self._battles = (out / "battles.jsonl").open("w", encoding="utf-8")
@@ -170,9 +174,13 @@ def slot_label(action: int, battle: DoubleBattle, pos: int) -> str:
 
 
 class AuditPolicyPlayer(PolicyPlayer):
-    def __init__(self, sink: AuditSink, **kwargs) -> None:
+    def __init__(self, sink: AuditSink, preview_mode="learned", preview_seed=0, **kwargs) -> None:
         super().__init__(**kwargs)
         self._sink = sink
+        if preview_mode not in ("learned", "random"):
+            raise ValueError(f"Unknown preview mode: {preview_mode}")
+        self._preview_mode = preview_mode
+        self._preview_rng = random.Random(preview_seed)
 
     def _choose(self, battle, observation, mask, kind):
         probs, value = policy_distribution(self._policy, observation, mask)
@@ -190,6 +198,20 @@ class AuditPolicyPlayer(PolicyPlayer):
         return action, record
 
     def teampreview(self, battle):
+        if self._preview_mode == "random":
+            team = list(battle.team.values())
+            picks = self._preview_rng.sample(range(1, len(team) + 1), 4)
+            for step in range(2):
+                pair = picks[2 * step:2 * step + 2]
+                remaining = len(team) - 2 * step
+                self._sink.decision({
+                    "battle": battle.battle_tag, "side": "policy", "kind": f"preview{step + 1}",
+                    "turn": battle.turn, "preview_mode": "random", "action": pair,
+                    "picked": [team[i - 1].species for i in pair],
+                    "opponent_preview": [m.species for m in battle.teampreview_opponent_team],
+                    "prob": 1 / (remaining * (remaining - 1)),
+                })
+            return "/team " + "".join(map(str, picks))
         if not isinstance(self._policy.action_space, Discrete):
             return self.random_teampreview(battle)
         self._activate_policy(battle)
@@ -259,7 +281,7 @@ def battle_record(tag, battle, opponent_battle) -> dict:
     own_role = battle.player_role
     opp_role = "p2" if own_role == "p1" else "p1"
     return {
-        "battle": tag, "won": battle.won, "turns": battle.turn,
+        "battle": tag, "won": battle.won, "turns": battle.turn, "policy_role": own_role,
         "team": team_state(battle), "opponent_team": team_state(opponent_battle) if opponent_battle else None,
         "brought": brought(battle), "opponent_brought": brought(opponent_battle) if opponent_battle else None,
         "leads": leads[own_role], "opponent_leads": leads[opp_role],
@@ -277,25 +299,33 @@ async def main() -> None:
     parser.add_argument("--concurrency", type=int, default=8)
     parser.add_argument("--server-port", type=int, default=8000)
     parser.add_argument("--stochastic", action="store_true")
+    parser.add_argument("--preview", choices=("learned", "random"), default="learned",
+                        help="Evaluation-only preview ablation; battle policy stays unchanged")
+    parser.add_argument("--torch-threads", type=int, default=1)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--timeout", type=float, default=None)
     args = parser.parse_args()
 
+    if args.battles < 1 or args.concurrency < 1 or args.torch_threads < 1:
+        parser.error("battles, concurrency and torch-threads must be positive")
+    torch.set_num_threads(args.torch_threads)
     apply_poke_env_patches()
+    # Loading checkpoints can restore seeded RNG state; use OS randomness for
+    # account names so simultaneous audits cannot collide after loading a model.
+    policy = MaskablePPO.load(args.model_path, device="cpu").policy
     args.out.mkdir(parents=True, exist_ok=True)
     sink = AuditSink(args.out)
     server = localhost_server(args.server_port)
     # Same team seeding as play.py so audits line up with benchmark runs.
     player = AuditPolicyPlayer(
-        # Random suffixes: parallel audits on one server must not share logins.
-        account_configuration=AccountConfiguration.generate("AuditPolicy", rand=True),
-        sink=sink, policy=MaskablePPO.load(args.model_path, device="cpu").policy,
+        account_configuration=AccountConfiguration(f"AuditPolicy{uuid.uuid4().hex[:7]}", None),
+        sink=sink, policy=policy, preview_mode=args.preview, preview_seed=args.seed + 20_000,
         deterministic=not args.stochastic, battle_format=BATTLE_FORMAT,
         team=build_team(args.team, seed=args.seed + 10_000), server_configuration=server,
         max_concurrent_battles=args.concurrency, save_replays=str(args.out / "replays"),
     )
     opponent = recording_opponent(OPPONENTS[args.vs], sink)(
-        account_configuration=AccountConfiguration.generate("Opponent", rand=True),
+        account_configuration=AccountConfiguration(f"Opponent{uuid.uuid4().hex[:10]}", None),
         battle_format=BATTLE_FORMAT, team=build_team(args.opponent_team, seed=args.seed),
         server_configuration=server, max_concurrent_battles=args.concurrency,
     )

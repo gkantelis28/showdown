@@ -1,0 +1,33 @@
+{
+  "written_at": "2026-11-11T20:43:33.688805+00:00",
+  "status": "written before collecting either preview-ablation arm",
+  "question": "Does the learned bring-four/lead-two preview help or hurt the retained champion against DamagePlayer?",
+  "motivation": "The exploratory seed-1102 champion audit lost the first Pokemon in 243/400 battles and dealt 0.733 max-HP units on turn 1 vs 0.868 for DamagePlayer. These correlations do not identify preview as the cause.",
+  "model": "models\\league_run\\round_001.zip",
+  "model_sha256": "8282905022636aff81588c01dda9f1b256738ebf34bd677e8ce0b8a07cec7764",
+  "format": "gen9championsvgc2026regmc",
+  "arms": [
+    "learned",
+    "random"
+  ],
+  "games_per_arm": 1000,
+  "team_seed": 1103,
+  "own_team": "pool:eval",
+  "opponent_team": "pool:eval",
+  "opponent": "damage",
+  "battle_actions": "deterministic, unchanged model and action masks",
+  "preview_randomization": "random.Random(team_seed+20000), uniform ordered sample of 4 distinct team slots; first 2 lead",
+  "primary_metric": "random-preview win rate minus learned-preview win rate",
+  "decision_rule": "Two-sided two-proportion p<0.05: positive difference indicates learned preview underperforms random for this opponent; negative difference indicates it helps. Otherwise inconclusive. No model promotion or training-setting change from this diagnostic alone.",
+  "secondary_descriptive_metrics": [
+    "turn1 direct damage",
+    "first faint side",
+    "KO before selected attack",
+    "focus fire outcome"
+  ],
+  "limitations": [
+    "Same development roster holdout; new sampling seed is not a fresh roster split.",
+    "Simulator RNG and scripted opponent RNG are not fully paired; concurrency may alter team-to-opponent pairing.",
+    "Single model and scripted opponent; this ablation does not prove a generally better preview strategy."
+  ]
+}

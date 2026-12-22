@@ -114,6 +114,15 @@ opponent that plays sensibly. C changed none of these. Every model still
 loses about 57% of games to DamagePlayer, so the next step is an audit of
 those losses (`loss_report.py`), not another representation guess.
 
+## Loss analysis and preview ablation (November 11)
+
+The repaired reporter and 1,200 fresh damage-opponent audit games are recorded
+in [LOSS_ANALYSIS.md](LOSS_ANALYSIS.md). A subsequent predeclared 2,000-game
+preview ablation scored 42.9% with learned preview versus 37.8% with random
+preview (1,000 games per arm, two-sided p = 0.0201). Keep learned preview and
+the round-1 champion. Protect interactions and joint targeting are the next
+tactical diagnostics; no further policy training or promotion occurred.
+
 ## Evidence standard
 
 Promotions use the fixed seed 303 sequence many times, so the final

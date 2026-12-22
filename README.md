@@ -8,10 +8,12 @@ See [the audit and training plan](docs/TRAINING_PLAN.md). The previous README
 and historical M-B benchmark claims are preserved in
 [HISTORICAL_README.md](docs/HISTORICAL_README.md).
 
-[Verification results and the active campaign](docs/VERIFICATION.md): 37 tests
-pass; corrected self-play completed 2,433 battles. The short-run policy scores
-18% in 1,000 held-out heuristic games. Longer training is running; high-level
-strength has not been demonstrated.
+[Latest loss analysis and preview experiment](docs/LOSS_ANALYSIS.md), November
+11: 81 tests pass. The retained league champion wins 42.9% against DamagePlayer
+with learned preview versus 37.8% with random preview (1,000 games each).
+Training is stopped; the next work is tactical analysis of Protect and joint
+targeting. [League results](docs/LONG_RUN.md) document the earlier gains.
+High-level competitive strength has not been demonstrated.
 
 ## Current design
 

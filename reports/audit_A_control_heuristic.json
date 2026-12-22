@@ -1,0 +1,391 @@
+{
+  "battles": 400,
+  "win_rate": 0.5275,
+  "mean_turns": 4.99,
+  "preview": {
+    "lead_team_slot_counts": {
+      "1": 185,
+      "2": 148,
+      "3": 27,
+      "4": 82,
+      "5": 314,
+      "6": 44
+    },
+    "back_team_slot_counts": {
+      "1": 82,
+      "2": 72,
+      "3": 241,
+      "4": 217,
+      "5": 52,
+      "6": 136
+    },
+    "teams_seen_vs_several_opponents": 84,
+    "identical_leads_regardless_of_opponent": {
+      "n": 84,
+      "rate": 0.5
+    },
+    "identical_four_regardless_of_opponent": {
+      "n": 84,
+      "rate": 0.4524
+    },
+    "mean_lead_confidence": 0.778
+  },
+  "targeting": {
+    "policy": {
+      "single_target_attacks": 2033,
+      "targets_lower_hp_foe": {
+        "n": 1152,
+        "rate": 0.5208
+      },
+      "targets_lower_hp_foe_gap_50": {
+        "n": 485,
+        "rate": 0.5423
+      },
+      "targets_more_effective_foe": {
+        "n": 1605,
+        "rate": 0.972
+      },
+      "attacks_into_immune_foe": {
+        "n": 2033,
+        "rate": 0.002
+      },
+      "ignores_low_hp_foe": {
+        "n": 2033,
+        "rate": 0.0133
+      }
+    },
+    "opponent_reference": {
+      "single_target_attacks": 2564,
+      "targets_lower_hp_foe": {
+        "n": 1422,
+        "rate": 0.5197
+      },
+      "targets_lower_hp_foe_gap_50": {
+        "n": 641,
+        "rate": 0.5819
+      },
+      "targets_more_effective_foe": {
+        "n": 1854,
+        "rate": 0.9811
+      },
+      "attacks_into_immune_foe": {
+        "n": 2564,
+        "rate": 0.0
+      },
+      "ignores_low_hp_foe": {
+        "n": 2564,
+        "rate": 0.0156
+      }
+    }
+  },
+  "moves": {
+    "policy": {
+      "slot_decisions": 3621,
+      "voluntary_switch": {
+        "n": 3621,
+        "rate": 0.0006
+      },
+      "protect": {
+        "n": 3621,
+        "rate": 0.0436
+      },
+      "protect_after_protect": {
+        "n": 158,
+        "rate": 0.1013
+      },
+      "both_slots_protect": {
+        "n": 1995,
+        "rate": 0.0
+      },
+      "fakeout_not_first_turn": {
+        "n": 17,
+        "rate": 0.0
+      },
+      "trickroom_while_active": 1,
+      "tailwind_while_active": 3,
+      "damaging_move_at_ally": 3,
+      "top_moves": [
+        [
+          "hypervoice",
+          248
+        ],
+        [
+          "flareblitz",
+          207
+        ],
+        [
+          "closecombat",
+          155
+        ],
+        [
+          "protect",
+          151
+        ],
+        [
+          "expandingforce",
+          102
+        ],
+        [
+          "rockslide",
+          101
+        ],
+        [
+          "makeitrain",
+          97
+        ],
+        [
+          "wavecrash",
+          93
+        ],
+        [
+          "ironhead",
+          89
+        ],
+        [
+          "hurricane",
+          84
+        ],
+        [
+          "direclaw",
+          73
+        ],
+        [
+          "shadowball",
+          72
+        ],
+        [
+          "suckerpunch",
+          69
+        ],
+        [
+          "throatchop",
+          69
+        ],
+        [
+          "armorcannon",
+          68
+        ]
+      ]
+    },
+    "opponent_reference": {
+      "slot_decisions": 3596,
+      "voluntary_switch": {
+        "n": 3596,
+        "rate": 0.0031
+      },
+      "protect": {
+        "n": 3596,
+        "rate": 0.0003
+      },
+      "protect_after_protect": {
+        "n": 1,
+        "rate": 0.0
+      },
+      "both_slots_protect": {
+        "n": 1995,
+        "rate": 0.0
+      },
+      "fakeout_not_first_turn": {
+        "n": 3,
+        "rate": 0.0
+      },
+      "trickroom_while_active": 0,
+      "tailwind_while_active": 0,
+      "damaging_move_at_ally": 0,
+      "top_moves": [
+        [
+          "closecombat",
+          211
+        ],
+        [
+          "flareblitz",
+          211
+        ],
+        [
+          "expandingforce",
+          134
+        ],
+        [
+          "kowtowcleave",
+          124
+        ],
+        [
+          "dracometeor",
+          115
+        ],
+        [
+          "wavecrash",
+          108
+        ],
+        [
+          "psychic",
+          107
+        ],
+        [
+          "ironhead",
+          100
+        ],
+        [
+          "woodhammer",
+          100
+        ],
+        [
+          "shadowball",
+          97
+        ],
+        [
+          "moonblast",
+          94
+        ],
+        [
+          "hurricane",
+          87
+        ],
+        [
+          "highhorsepower",
+          77
+        ],
+        [
+          "eruption",
+          71
+        ],
+        [
+          "terrainpulse",
+          69
+        ]
+      ]
+    }
+  },
+  "mega": {
+    "policy": {
+      "battles_with_mega_available": 353,
+      "battles_mega_used": {
+        "n": 353,
+        "rate": 0.932
+      },
+      "first_mega_turn": {
+        "1": 217,
+        "2": 45,
+        "3": 40,
+        "4": 21,
+        "5": 4,
+        "6": 1
+      }
+    }
+  },
+  "outcomes": {
+    "move_uses": 2958,
+    "failed": {
+      "n": 2958,
+      "rate": 0.0152
+    },
+    "no_effect_immune": {
+      "n": 2958,
+      "rate": 0.0402
+    },
+    "missed": {
+      "n": 2958,
+      "rate": 0.0284
+    },
+    "blocked_by_protect": {
+      "n": 2958,
+      "rate": 0.0007
+    },
+    "protect": {
+      "uses": 157,
+      "succeeded": 139,
+      "failed": 11,
+      "blocked_attacks": 166
+    },
+    "worst_moves": [
+      [
+        "Earthquake",
+        {
+          "uses": 45,
+          "immune": 30,
+          "blocked_by_protect": 1
+        }
+      ],
+      [
+        "Expanding Force",
+        {
+          "uses": 70,
+          "immune": 15
+        }
+      ],
+      [
+        "Discharge",
+        {
+          "uses": 16,
+          "immune": 14
+        }
+      ],
+      [
+        "Hyper Voice",
+        {
+          "uses": 209,
+          "immune": 12
+        }
+      ],
+      [
+        "Protect",
+        {
+          "uses": 150,
+          "fail": 11
+        }
+      ],
+      [
+        "Close Combat",
+        {
+          "uses": 136,
+          "immune": 11
+        }
+      ],
+      [
+        "Flare Blitz",
+        {
+          "uses": 156,
+          "fail": 7,
+          "immune": 2
+        }
+      ],
+      [
+        "Shadow Ball",
+        {
+          "uses": 60,
+          "immune": 6,
+          "blocked_by_protect": 1
+        }
+      ],
+      [
+        "Psychic",
+        {
+          "uses": 44,
+          "immune": 4,
+          "miss": 1
+        }
+      ],
+      [
+        "Last Respects",
+        {
+          "uses": 41,
+          "immune": 4
+        }
+      ],
+      [
+        "Double Shock",
+        {
+          "uses": 8,
+          "fail": 3
+        }
+      ],
+      [
+        "Sucker Punch",
+        {
+          "uses": 68,
+          "fail": 3
+        }
+      ]
+    ]
+  }
+}
