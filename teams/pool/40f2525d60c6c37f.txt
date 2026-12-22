@@ -1,0 +1,60 @@
+Heatran @ Shuca Berry  
+Ability: Flash Fire  
+Level: 50  
+EVs: 27 HP / 13 Def / 10 SpA / 16 Spe  
+Modest Nature  
+- Heat Wave  
+- Earth Power  
+- Magma Storm  
+- Protect  
+
+Staraptor @ Staraptite  
+Ability: Intimidate  
+Level: 50  
+EVs: 25 HP / 7 Atk / 2 SpD / 32 Spe  
+Jolly Nature  
+- Brave Bird  
+- Close Combat  
+- Tailwind  
+- Protect  
+
+Raichu @ Raichunite Y  
+Ability: Lightning Rod  
+Level: 50  
+EVs: 28 HP / 14 Def / 24 Spe  
+Timid Nature  
+- Zap Cannon  
+- Focus Blast  
+- Fake Out  
+- Protect  
+
+Rillaboom @ Assault Vest  
+Ability: Grassy Surge  
+Level: 50  
+EVs: 26 HP / 25 Atk / 1 Def / 12 SpD / 2 Spe  
+Adamant Nature  
+- Wood Hammer  
+- U-turn  
+- Grassy Glide  
+- Fake Out  
+
+Primarina @ Leftovers  
+Ability: Liquid Voice  
+Level: 50  
+EVs: 32 HP / 24 Def / 5 SpA / 5 Spe  
+Modest Nature  
+- Hyper Voice  
+- Moonblast  
+- Calm Mind  
+- Protect  
+
+Mamoswine @ Focus Sash  
+Ability: Oblivious  
+Level: 50  
+EVs: 32 Atk / 2 SpD / 32 Spe  
+Adamant Nature  
+- Icicle Crash  
+- High Horsepower  
+- Ice Shard  
+- Protect  
+

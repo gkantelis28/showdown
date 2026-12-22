@@ -25,19 +25,15 @@ from __future__ import annotations
 
 import json
 from functools import lru_cache
-from pathlib import Path
 
 from poke_env.battle import MoveCategory, PokemonType, Target
 from poke_env.data import GenData, to_id_str
 
-from showdown_vgc_agent.config import BATTLE_FORMAT
+from showdown_vgc_agent.config import VOCAB_PATH
 
-_VOCAB_PATH = Path(__file__).parent / "data" / (
-    "reg_mc_vocab.json" if BATTLE_FORMAT.endswith("regmc") else "reg_mb_vocab.json"
-)
 _UNKNOWN = 0  # shared index for unknown / none
 
-_vocab = json.loads(_VOCAB_PATH.read_text())
+_vocab = json.loads(VOCAB_PATH.read_text())
 # index 0 reserved -> real entries start at 1
 ITEM_TO_IDX = {name: i for i, name in enumerate(_vocab["items"], start=1)}
 ABILITY_TO_IDX = {name: i for i, name in enumerate(_vocab["abilities"], start=1)}

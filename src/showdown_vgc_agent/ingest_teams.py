@@ -1,6 +1,6 @@
 """Ingest VGC teams from the VGCPastes spreadsheet into teams/pool/.
 
-Reads pokepaste links from an .xlsx column, downloads each paste's /raw
+Reads pokepaste links from a column of an .xlsx tab or its .csv export, downloads each paste's /raw
 export, saves it under teams/pool/<paste-id>.txt, then batch-validates
 the pool against BATTLE_FORMAT using the local Pokemon Showdown checkout
 (one node process for the whole pool, not one per team).
@@ -27,11 +27,11 @@ from pathlib import Path
 
 import openpyxl
 
-from showdown_vgc_agent.config import BATTLE_FORMAT, REPO_ROOT, TEAMS_DIR
+from showdown_vgc_agent.config import BATTLE_FORMAT, REPO_ROOT, TEAM_SOURCE, TEAMS_DIR
 
 POOL_DIR = TEAMS_DIR / "pool"
 POKEPASTE_RE = re.compile(r"https?://pokepast\.es/([0-9a-f]+)")
-USER_AGENT = "showdown-vgc-agent team ingest (github.com/gkantelis)"
+USER_AGENT = "showdown-vgc-agent team ingest"
 
 # Runs inside the Showdown checkout so relative dist/ requires resolve.
 # Loads the validator once and validates every .txt in the pool dir.
@@ -61,13 +61,22 @@ console.log(JSON.stringify(results));
 
 
 def extract_links(xlsx: Path, sheet: str, column: int, header_rows: int) -> list[tuple[str, str, str]]:
-    """Return (paste_id, url, has_evs) triples from the spreadsheet."""
-    wb = openpyxl.load_workbook(xlsx, read_only=True, data_only=True)
-    ws = wb[sheet]
+    """Return (paste_id, url, has_evs) triples from the spreadsheet.
+
+    A .csv file is a single exported tab, so ``sheet`` is ignored for it.
+    """
+    if xlsx.suffix.lower() == ".csv":
+        with xlsx.open(newline="", encoding="utf-8-sig") as f:
+            cells = [(row + [""] * (column + 1))[column - 1:column + 1]
+                     for row in list(csv.reader(f))[header_rows:]]
+    else:
+        wb = openpyxl.load_workbook(xlsx, read_only=True, data_only=True)
+        cells = [[c.value for c in row] for row in wb[sheet].iter_rows(
+            min_row=header_rows + 1, min_col=column, max_col=column + 1)]
+        wb.close()
     triples = []
     seen = set()
-    for row in ws.iter_rows(min_row=header_rows + 1, min_col=column, max_col=column + 1):
-        link_cell, evs_cell = row[0].value, row[1].value
+    for link_cell, evs_cell in cells:
         if not link_cell:
             continue
         m = POKEPASTE_RE.search(str(link_cell))
@@ -75,7 +84,6 @@ def extract_links(xlsx: Path, sheet: str, column: int, header_rows: int) -> list
             continue
         seen.add(m.group(1))
         triples.append((m.group(1), m.group(0), str(evs_cell).strip() if evs_cell else ""))
-    wb.close()
     return triples
 
 
@@ -119,8 +127,8 @@ def validate_pool(showdown_dir: Path) -> dict[str, list[str]]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--xlsx", default=str(REPO_ROOT / "VGCPastes Repository (1).xlsx"))
-    parser.add_argument("--sheet", default="Champions M-C")
+    parser.add_argument("--xlsx", default=str(REPO_ROOT / "VGCPastes Repository - Champions M-D.csv"))
+    parser.add_argument("--sheet", default=TEAM_SOURCE)
     parser.add_argument("--column", type=int, default=25, help="1-based pokepaste column (Y=25).")
     parser.add_argument("--header-rows", type=int, default=3)
     parser.add_argument("--delay", type=float, default=0.4, help="Seconds between fetches.")

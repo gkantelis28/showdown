@@ -1,0 +1,60 @@
+Rillaboom @ Assault Vest  
+Ability: Grassy Surge  
+Level: 50  
+EVs: 32 HP / 32 Atk / 2 Def  
+Adamant Nature  
+- Grassy Glide  
+- High Horsepower  
+- U-turn  
+- Fake Out  
+
+Heatran @ Heatranite  
+Ability: Flash Fire  
+Level: 50  
+EVs: 32 HP / 2 Def / 32 SpA  
+Modest Nature  
+- Heat Wave  
+- Flash Cannon  
+- Power Gem  
+- Protect  
+
+Tatsugiri @ Tatsugirinite  
+Ability: Commander  
+Level: 50  
+EVs: 32 HP / 2 Def / 32 SpA  
+Bold Nature  
+- Draco Meteor  
+- Muddy Water  
+- Icy Wind  
+- Protect  
+
+Dondozo @ Leftovers  
+Ability: Unaware  
+Level: 50  
+EVs: 32 HP / 32 Atk / 2 SpD  
+Adamant Nature  
+- Wave Crash  
+- Earthquake  
+- Body Press  
+- Protect  
+
+Garchomp @ Choice Scarf  
+Ability: Rough Skin  
+Level: 50  
+EVs: 2 HP / 32 Atk / 32 Spe  
+Adamant Nature  
+- Dragon Claw  
+- Earthquake  
+- Rock Slide  
+- Stomping Tantrum  
+
+Whimsicott @ Focus Sash  
+Ability: Prankster  
+Level: 50  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Timid Nature  
+- Moonblast  
+- Tailwind  
+- Encore  
+- Protect  
+

@@ -1,0 +1,60 @@
+Indeedee (M) @ Focus Sash  
+Ability: Psychic Surge  
+Level: 50  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Timid Nature  
+- Expanding Force  
+- Trick Room  
+- Imprison  
+- Hyper Voice  
+
+Sneasler @ Psychic Seed  
+Ability: Unburden  
+Level: 50  
+EVs: 2 HP / 32 Atk / 32 Spe  
+Adamant Nature  
+- Dire Claw  
+- Protect  
+- Rock Slide  
+- Close Combat  
+
+Regidrago @ Dragon Fang  
+Ability: Dragon's Maw  
+Level: 50  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Timid Nature  
+- Protect  
+- Dragon Energy  
+- Earth Power  
+- Draco Meteor  
+
+Zoroark-Hisui @ Choice Scarf  
+Ability: Illusion  
+Level: 50  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Modest Nature  
+- Shadow Ball  
+- Icy Wind  
+- Grass Knot  
+- Hyper Voice  
+
+Corviknight @ Sitrus Berry  
+Ability: Mirror Armor  
+Level: 50  
+EVs: 32 HP / 1 Atk / 1 Def / 32 SpD  
+Adamant Nature  
+- Brave Bird  
+- Bulk Up  
+- Body Press  
+- Tailwind  
+
+Raichu @ Raichunite Y  
+Ability: Lightning Rod  
+Level: 50  
+EVs: 24 HP / 10 SpA / 32 Spe  
+Timid Nature  
+- Zap Cannon  
+- Fake Out  
+- Focus Blast  
+- Protect  
+

@@ -1,0 +1,60 @@
+Kangaskhan-Mega @ Kangaskhanite
+Ability: Scrappy
+Level: 50
+EVs: 32 HP / 32 Atk / 2 SpD 
+Adamant Nature
+- Fake Out
+- Double-Edge
+- Hammer Arm
+- Sucker Punch
+
+Farigiraf @ Sitrus Berry
+Ability: Armor Tail
+Level: 50
+EVs: 32 HP / 31 Def / 3 SpD 
+Bold Nature
+- Trick Room
+- Helping Hand
+- Psychic Noise
+- Thunderbolt
+
+Torkoal @ Choice Specs
+Ability: Drought
+Level: 50
+EVs: 32 HP / 32 SpA / 2 SpD 
+Quiet Nature
+- Eruption
+- Solar Beam
+- Weather Ball
+- Earth Power
+
+Sylveon @ Fairy Feather
+Ability: Pixilate
+Level: 50
+EVs: 29 HP / 26 Def / 10 SpA / 1 SpD 
+Quiet Nature
+- Hyper Voice
+- Protect
+- Yawn
+- Quick Attack
+
+Dondozo @ Life Orb
+Ability: Unaware
+Level: 50
+EVs: 2 HP / 32 Atk / 18 SpD / 14 Spe 
+Adamant Nature
+- Wave Crash
+- Order Up
+- Earthquake
+- Protect
+
+Tatsugiri-Curly-Mega @ Tatsugirinite
+Ability: Commander
+Level: 50
+EVs: 32 HP / 9 SpA / 25 Spe 
+Modest Nature
+- Draco Meteor
+- Muddy Water
+- Baton Pass
+- Protect
+

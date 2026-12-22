@@ -1,0 +1,60 @@
+Sableye @ Eject Button  
+Ability: Prankster  
+Level: 50  
+EVs: 32 HP / 25 Def / 9 SpD  
+Impish Nature  
+- Foul Play  
+- Fake Out  
+- Encore  
+- Skill Swap  
+
+Tatsugiri @ Tatsugirinite  
+Ability: Commander  
+Level: 50  
+EVs: 30 HP / 30 Def / 5 SpA / 1 SpD  
+Modest Nature  
+- Muddy Water  
+- Dragon Pulse  
+- Soak  
+- Substitute  
+
+Regieleki @ Life Orb  
+Ability: Transistor  
+Level: 50  
+EVs: 4 HP / 32 SpA / 30 Spe  
+Timid Nature  
+- Thunderbolt  
+- Electroweb  
+- Volt Switch  
+- Protect  
+
+Rillaboom @ Choice Band  
+Ability: Grassy Surge  
+Level: 50  
+EVs: 28 HP / 32 Atk / 6 Spe  
+Adamant Nature  
+- Grassy Glide  
+- Wood Hammer  
+- High Horsepower  
+- U-turn  
+
+Dondozo @ Assault Vest  
+Ability: Unaware  
+Level: 50  
+EVs: 30 HP / 5 Def / 31 SpD  
+Impish Nature  
+- Wave Crash  
+- Body Press  
+- Avalanche  
+- Order Up  
+
+Volcarona @ Sitrus Berry  
+Ability: Flame Body  
+Level: 50  
+EVs: 13 HP / 31 Def / 5 SpA / 1 SpD / 16 Spe  
+Modest Nature  
+- Fiery Dance  
+- Psychic  
+- Struggle Bug  
+- Rage Powder  
+

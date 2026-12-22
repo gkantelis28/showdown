@@ -1,0 +1,60 @@
+Golisopod @ Golisopite  
+Ability: Emergency Exit  
+Level: 50  
+EVs: 32 HP / 30 Atk / 1 Def / 2 SpD / 1 Spe  
+Adamant Nature  
+- Protect  
+- Sucker Punch  
+- Swords Dance  
+- Leech Life  
+
+Archaludon @ Assault Vest  
+Ability: Stamina  
+Level: 50  
+EVs: 32 HP / 1 Def / 1 SpA / 21 SpD / 11 Spe  
+Calm Nature  
+- Electro Shot  
+- Dragon Pulse  
+- Aura Sphere  
+- Snarl  
+
+Pelipper @ Sitrus Berry  
+Ability: Drizzle  
+Level: 50  
+EVs: 32 HP / 2 Def / 5 SpA / 24 SpD / 3 Spe  
+Calm Nature  
+- Hurricane  
+- Protect  
+- Helping Hand  
+- Weather Ball  
+
+Raichu @ Raichunite Y  
+Ability: Lightning Rod  
+Level: 50  
+EVs: 26 HP / 14 Def / 26 Spe  
+Timid Nature  
+- Zap Cannon  
+- Focus Blast  
+- Fake Out  
+- Protect  
+
+Terrakion @ Life Orb  
+Ability: Justified  
+Level: 50  
+EVs: 13 HP / 21 Atk / 32 Spe  
+Jolly Nature  
+- Rock Slide  
+- Sacred Sword  
+- Protect  
+- Iron Head  
+
+Whimsicott @ Focus Sash  
+Ability: Prankster  
+Level: 50  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Timid Nature  
+- Moonblast  
+- Tailwind  
+- Protect  
+- Beat Up  
+

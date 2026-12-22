@@ -1,0 +1,66 @@
+Regieleki @ Focus Sash  
+Ability: Transistor  
+Level: 50  
+Shiny: Yes  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Timid Nature  
+- Protect  
+- Thunderbolt  
+- Volt Switch  
+- Electroweb  
+
+Tatsugiri-Droopy-Mega @ Tatsugirinite  
+Ability: Storm Drain  
+Level: 50  
+Shiny: Yes  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Modest Nature  
+- Protect  
+- Muddy Water  
+- Draco Meteor  
+- Icy Wind  
+
+Rillaboom @ Assault Vest  
+Ability: Grassy Surge  
+Level: 50  
+Shiny: Yes  
+EVs: 32 HP / 15 Atk / 19 SpD  
+Adamant Nature  
+- Fake Out  
+- Grassy Glide  
+- Wood Hammer  
+- U-turn  
+
+Incineroar (M) @ White Herb  
+Ability: Intimidate  
+Level: 50  
+Shiny: Yes  
+EVs: 32 HP / 32 Atk / 2 Spe  
+Brave Nature  
+- Fake Out  
+- Flare Blitz  
+- Assurance  
+- Parting Shot  
+
+Farigiraf (F) @ Life Orb  
+Ability: Armor Tail  
+Level: 50  
+Shiny: Yes  
+EVs: 29 HP / 16 Def / 10 SpA / 11 SpD  
+Quiet Nature  
+- Protect  
+- Hyper Voice  
+- Psychic  
+- Trick Room  
+
+Mawile-Mega (F) @ Mawilite  
+Ability: Huge Power  
+Level: 50  
+Shiny: Yes  
+EVs: 32 HP / 32 Atk / 2 SpD  
+Brave Nature  
+- Protect  
+- Iron Head  
+- Play Rough  
+- Sucker Punch  
+

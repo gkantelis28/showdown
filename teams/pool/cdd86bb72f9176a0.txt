@@ -1,0 +1,60 @@
+Froslass (F) @ Froslassite  
+Ability: Snow Cloak  
+Level: 50  
+EVs: 16 HP / 18 SpA / 32 Spe  
+Timid Nature  
+- Blizzard  
+- Shadow Ball  
+- Protect  
+- Aurora Veil  
+
+Glaceon @ Choice Specs  
+Ability: Snow Cloak  
+Level: 50  
+EVs: 32 HP / 32 SpA / 2 Spe  
+Modest Nature  
+- Blizzard  
+- Freeze-Dry  
+- Shadow Ball  
+- Mud Shot  
+
+Primarina @ Leftovers  
+Ability: Liquid Voice  
+Level: 50  
+EVs: 32 HP / 12 Def / 18 SpA / 1 SpD / 3 Spe  
+Modest Nature  
+- Hyper Voice  
+- Moonblast  
+- Protect  
+- Calm Mind  
+
+Incineroar @ Sitrus Berry  
+Ability: Intimidate  
+Level: 50  
+EVs: 32 HP / 19 Def / 10 SpD / 5 Spe  
+Careful Nature  
+- Flare Blitz  
+- Snarl  
+- Fake Out  
+- Parting Shot  
+
+Rillaboom @ Assault Vest  
+Ability: Grassy Surge  
+Level: 50  
+EVs: 32 HP / 8 Atk / 8 Def / 15 SpD / 3 Spe  
+Adamant Nature  
+- Grassy Glide  
+- Wood Hammer  
+- Fake Out  
+- High Horsepower  
+
+Sneasler @ Grassy Seed  
+Ability: Unburden  
+Level: 50  
+EVs: 24 HP / 10 Atk / 32 Spe  
+Adamant Nature  
+- Dire Claw  
+- Close Combat  
+- Protect  
+- Swords Dance  
+

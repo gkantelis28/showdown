@@ -1,0 +1,60 @@
+Garchomp @ Garchompite Z  
+Ability: Rough Skin  
+Level: 50  
+EVs: 4 Def / 30 SpA / 32 Spe  
+Modest Nature  
+- Draco Meteor  
+- Earth Power  
+- Power Gem  
+- Protect  
+
+Farigiraf @ Sitrus Berry  
+Ability: Armor Tail  
+Level: 50  
+EVs: 29 HP / 20 Def / 17 SpD  
+Bold Nature  
+- Psychic  
+- Helping Hand  
+- Trick Room  
+- Protect  
+
+Rillaboom @ Choice Band  
+Ability: Grassy Surge  
+Level: 50  
+EVs: 18 HP / 32 Atk / 16 Spe  
+Adamant Nature  
+- Wood Hammer  
+- Grassy Glide  
+- High Horsepower  
+- U-turn  
+
+Basculegion (M) @ Focus Sash  
+Ability: Adaptability  
+Level: 50  
+EVs: 2 HP / 32 Atk / 32 Spe  
+Adamant Nature  
+- Liquidation  
+- Last Respects  
+- Aqua Jet  
+- Protect  
+
+Sylveon @ Fairy Feather  
+Ability: Pixilate  
+Level: 50  
+EVs: 13 HP / 23 Def / 30 SpA  
+Quiet Nature  
+- Hyper Voice  
+- Hyper Beam  
+- Quick Attack  
+- Detect  
+
+Heatran @ Heatranite  
+Ability: Flash Fire  
+Level: 50  
+EVs: 27 HP / 24 Def / 15 SpA  
+Quiet Nature  
+- Heat Wave  
+- Earth Power  
+- Heavy Slam  
+- Protect  
+

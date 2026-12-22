@@ -1,0 +1,60 @@
+Regigigas @ Sitrus Berry  
+Ability: Slow Start  
+Level: 50  
+EVs: 31 HP / 20 Def / 15 SpD  
+Impish Nature  
+- Protect  
+- Crush Grip  
+- Thunder Wave  
+- Wide Guard  
+
+Regirock @ Choice Band  
+Ability: Clear Body  
+Level: 50  
+EVs: 32 HP / 11 Atk / 1 SpD / 22 Spe  
+Adamant Nature  
+- Stone Edge  
+- Rock Slide  
+- Superpower  
+- Ice Punch  
+
+Regice @ Assault Vest  
+Ability: Ice Body  
+Level: 50  
+EVs: 32 HP / 1 Def / 2 SpA / 10 SpD / 21 Spe  
+Calm Nature  
+- Ice Beam  
+- Icy Wind  
+- Focus Blast  
+- Mirror Coat  
+
+Registeel @ Leftovers  
+Ability: Clear Body  
+Level: 50  
+EVs: 32 HP / 3 Def / 10 SpD / 21 Spe  
+Careful Nature  
+- Protect  
+- Heavy Slam  
+- Body Press  
+- Iron Defense  
+
+Regieleki @ Focus Sash  
+Ability: Transistor  
+Level: 50  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Timid Nature  
+- Protect  
+- Thunderbolt  
+- Volt Switch  
+- Electroweb  
+
+Regidrago @ Life Orb  
+Ability: Dragon's Maw  
+Level: 50  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Modest Nature  
+- Protect  
+- Dragon Energy  
+- Draco Meteor  
+- Earth Power  
+

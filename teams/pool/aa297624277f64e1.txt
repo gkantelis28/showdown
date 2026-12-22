@@ -1,0 +1,60 @@
+Farigiraf @ Focus Sash  
+Ability: Armor Tail  
+Level: 50  
+EVs: 15 Def / 32 SpA / 19 SpD  
+Quiet Nature  
+- Psychic  
+- Thunderbolt  
+- Hyper Voice  
+- Trick Room  
+
+Regidrago @ Choice Specs  
+Ability: Dragon's Maw  
+Level: 50  
+EVs: 23 Def / 32 SpA / 11 SpD  
+Quiet Nature  
+- Dragon Energy  
+- Draco Meteor  
+- Dragon Pulse  
+- Earth Power  
+
+Torkoal @ Charcoal  
+Ability: Drought  
+Level: 50  
+EVs: 30 HP / 32 SpA / 4 SpD  
+Quiet Nature  
+- Eruption  
+- Clear Smog  
+- Weather Ball  
+- Protect  
+
+Metagross @ Metagrossite  
+Ability: Clear Body  
+Level: 50  
+EVs: 20 HP / 25 Atk / 21 Spe  
+Adamant Nature  
+- Hard Press  
+- Psychic Fangs  
+- Body Press  
+- Protect  
+
+Sneasler @ Iron Ball  
+Ability: Unburden  
+Level: 50  
+EVs: 20 HP / 32 Atk / 14 Def  
+Brave Nature  
+- Dire Claw  
+- Close Combat  
+- Fling  
+- Fake Out  
+
+Venusaur @ Life Orb  
+Ability: Chlorophyll  
+Level: 50  
+EVs: 32 SpA / 2 SpD / 32 Spe  
+Modest Nature  
+- Leaf Storm  
+- Earth Power  
+- Sludge Bomb  
+- Protect  
+

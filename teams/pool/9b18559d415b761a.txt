@@ -1,0 +1,60 @@
+Flamigo @ Sitrus Berry  
+Ability: Costar  
+Level: 50  
+EVs: 31 HP / 32 Atk / 1 SpD / 2 Spe  
+Adamant Nature  
+- Close Combat  
+- Dual Wingbeat  
+- Wide Guard  
+- Protect  
+
+Tatsugiri @ Toxic Orb  
+Ability: Commander  
+Level: 50  
+EVs: 1 HP / 1 Atk / 32 SpA / 32 Spe  
+Hasty Nature  
+- Draco Meteor  
+- Muddy Water  
+- Substitute  
+- Endure  
+
+Mimikyu @ Life Orb  
+Ability: Disguise  
+Level: 50  
+EVs: 29 HP / 32 Atk / 5 Def  
+Brave Nature  
+- Play Rough  
+- Wood Hammer  
+- Shadow Sneak  
+- Trick Room  
+
+Gourgeist-Small @ Focus Sash  
+Ability: Frisk  
+Level: 50  
+EVs: 2 HP / 32 Atk / 32 Spe  
+Jolly Nature  
+- Poltergeist  
+- Explosion  
+- Will-O-Wisp  
+- Leech Seed  
+
+Dondozo @ Leftovers  
+Ability: Unaware  
+Level: 50  
+EVs: 32 HP / 13 SpD / 21 Spe  
+Adamant Nature  
+- Wave Crash  
+- Order Up  
+- Earthquake  
+- Protect  
+
+Camerupt @ Cameruptite  
+Ability: Solid Rock  
+Level: 50  
+EVs: 32 HP / 2 Def / 32 SpA  
+Quiet Nature  
+- Eruption  
+- Ancient Power  
+- Earth Power  
+- Protect  
+

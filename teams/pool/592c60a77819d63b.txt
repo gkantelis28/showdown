@@ -1,0 +1,54 @@
+Froslass @ Froslassite  
+Ability: Cursed Body  
+EVs: 25 HP / 10 Def / 16 SpA / 15 Spe  
+Timid Nature  
+- Blizzard  
+- Shadow Ball  
+- Aurora Veil  
+- Protect  
+
+Kingambit @ Assault Vest  
+Ability: Defiant  
+EVs: 32 HP / 5 Atk / 14 SpD / 15 Spe  
+Adamant Nature  
+- Kowtow Cleave  
+- Iron Head  
+- Low Kick  
+- Sucker Punch  
+
+Regidrago @ Dragon Fang  
+Ability: Dragon's Maw  
+EVs: 11 HP / 32 SpA / 23 Spe  
+Timid Nature  
+- Dragon Energy  
+- Draco Meteor  
+- Earth Power  
+- Protect  
+
+Whimsicott @ Focus Sash  
+Ability: Prankster  
+EVs: 2 Def / 32 SpA / 32 Spe  
+Timid Nature  
+- Moonblast  
+- Tailwind  
+- Encore  
+- Protect  
+
+Blaziken @ Blazikenite  
+Ability: Speed Boost  
+EVs: 10 HP / 32 Atk / 1 SpD / 23 Spe  
+Jolly Nature  
+- Close Combat  
+- Flare Blitz  
+- Rock Slide  
+- Detect  
+
+Basculegion @ Life Orb  
+Ability: Adaptability  
+EVs: 2 HP / 32 Atk / 32 Spe  
+Adamant Nature  
+- Wave Crash  
+- Last Respects  
+- Aqua Jet  
+- Protect  
+

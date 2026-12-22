@@ -1,0 +1,60 @@
+Whimsicott @ Focus Sash  
+Ability: Prankster  
+Level: 50  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Timid Nature  
+- Moonblast  
+- Tailwind  
+- Encore  
+- Protect  
+
+Terrakion @ Choice Band  
+Ability: Justified  
+Level: 50  
+EVs: 2 HP / 32 Atk / 32 Spe  
+Jolly Nature  
+- Rock Slide  
+- Close Combat  
+- High Horsepower  
+- Poison Jab  
+
+Rillaboom @ Assault Vest  
+Ability: Grassy Surge  
+Level: 50  
+EVs: 32 HP / 15 Atk / 19 Spe  
+Adamant Nature  
+- Wood Hammer  
+- Grassy Glide  
+- High Horsepower  
+- Fake Out  
+
+Registeel @ Leftovers  
+Ability: Clear Body  
+Level: 50  
+EVs: 26 HP / 7 Atk / 22 Def / 11 SpD  
+Careful Nature  
+- Iron Head  
+- Iron Defense  
+- Body Press  
+- Protect  
+
+Milotic @ Sitrus Berry  
+Ability: Competitive  
+Level: 50  
+EVs: 30 HP / 18 Def / 6 SpA / 12 Spe  
+Bold Nature  
+- Muddy Water  
+- Coil  
+- Hypnosis  
+- Recover  
+
+Charizard @ Charizardite Y  
+Ability: Blaze  
+Level: 50  
+EVs: 14 HP / 28 Def / 11 SpA / 13 Spe  
+Modest Nature  
+- Heat Wave  
+- Solar Beam  
+- Weather Ball  
+- Protect  
+

@@ -1,0 +1,60 @@
+Glimmora @ Air Balloon  
+Ability: Toxic Debris  
+Level: 50  
+EVs: 32 HP / 5 Def / 29 SpD  
+Calm Nature  
+- Power Gem  
+- Mortal Spin  
+- Toxic Spikes  
+- Spiky Shield  
+
+Dondozo @ Leftovers  
+Ability: Unaware  
+Level: 50  
+EVs: 32 HP / 5 Def / 29 SpD  
+Bold Nature  
+- Surf  
+- Body Press  
+- Substitute  
+- Protect  
+
+Tatsugiri @ Focus Sash  
+Ability: Commander  
+Level: 50  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Timid Nature  
+- Draco Meteor  
+- Hydro Pump  
+- Muddy Water  
+- Protect  
+
+Garchomp @ Choice Scarf  
+Ability: Rough Skin  
+Level: 50  
+EVs: 2 HP / 32 Atk / 32 Spe  
+Adamant Nature  
+- Dragon Claw  
+- Earthquake  
+- Stomping Tantrum  
+- Rock Slide  
+
+Kangaskhan (F) @ Kangaskhanite  
+Ability: Scrappy  
+Level: 50  
+EVs: 31 HP / 32 Atk / 3 Spe  
+Adamant Nature  
+- Double-Edge  
+- Earthquake  
+- Sucker Punch  
+- Fake Out  
+
+Rillaboom @ Assault Vest  
+Ability: Grassy Surge  
+Level: 50  
+EVs: 32 HP / 32 Atk / 2 Spe  
+Adamant Nature  
+- Wood Hammer  
+- Grassy Glide  
+- U-turn  
+- Fake Out  
+

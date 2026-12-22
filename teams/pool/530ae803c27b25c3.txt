@@ -1,0 +1,60 @@
+Charizard @ Charizardite Y  
+Ability: Blaze  
+Level: 50  
+EVs: 30 HP / 32 Def / 1 SpA / 3 Spe  
+Bold Nature  
+- Heat Wave  
+- Weather Ball  
+- Solar Beam  
+- Ancient Power  
+
+Garchomp @ Assault Vest  
+Ability: Rough Skin  
+Level: 50  
+EVs: 30 HP / 20 Atk / 9 SpD / 7 Spe  
+Adamant Nature  
+- Earthquake  
+- Dragon Claw  
+- Stomping Tantrum  
+- Rock Slide  
+
+Mawile @ Mawilite  
+Ability: Hyper Cutter  
+Level: 50  
+EVs: 32 HP / 32 Atk / 2 SpD  
+Adamant Nature  
+- Play Rough  
+- Iron Head  
+- Rock Slide  
+- Sucker Punch  
+
+Zangoose @ Toxic Orb  
+Ability: Toxic Boost  
+Level: 50  
+EVs: 32 HP / 32 Atk / 1 Def / 1 SpD  
+Adamant Nature  
+- Facade  
+- Close Combat  
+- Knock Off  
+- Fake Out  
+
+Farigiraf @ Sitrus Berry  
+Ability: Armor Tail  
+Level: 50  
+EVs: 32 HP / 14 Def / 20 SpD  
+Bold Nature  
+- Psychic  
+- Thunderbolt  
+- Helping Hand  
+- Trick Room  
+
+Basculegion (M) @ Focus Sash  
+Ability: Adaptability  
+Level: 50  
+EVs: 32 Atk / 2 Def / 32 Spe  
+Adamant Nature  
+- Liquidation  
+- Last Respects  
+- Aqua Jet  
+- Protect  
+

@@ -1,0 +1,60 @@
+Cobalion @ Psychic Seed  
+Ability: Justified  
+Level: 50  
+EVs: 25 HP / 11 Def / 28 SpD / 2 Spe  
+Impish Nature  
+- Iron Defense  
+- Body Press  
+- Iron Head  
+- Protect  
+
+Indeedee-F (F) @ Sitrus Berry  
+Ability: Psychic Surge  
+Level: 50  
+EVs: 32 HP / 32 Def / 2 SpD  
+Relaxed Nature  
+- Psychic  
+- Trick Room  
+- Follow Me  
+- Heal Pulse  
+
+Delphox @ Delphoxite  
+Ability: Blaze  
+Level: 50  
+EVs: 1 HP / 1 Def / 32 SpA / 32 Spe  
+Timid Nature  
+- Heat Wave  
+- Expanding Force  
+- Protect  
+- Encore  
+
+Torkoal @ Leftovers  
+Ability: Drought  
+Level: 50  
+EVs: 32 HP / 10 Def / 24 SpD  
+Relaxed Nature  
+- Burning Jealousy  
+- Yawn  
+- Helping Hand  
+- Protect  
+
+Rillaboom @ Assault Vest  
+Ability: Grassy Surge  
+Level: 50  
+EVs: 32 HP / 15 Atk / 8 SpD / 11 Spe  
+Adamant Nature  
+- Grassy Glide  
+- Wood Hammer  
+- Fake Out  
+- High Horsepower  
+
+Garchomp @ Garchompite Z  
+Ability: Rough Skin  
+Level: 50  
+EVs: 1 Def / 32 SpA / 1 SpD / 32 Spe  
+Modest Nature  
+- Protect  
+- Draco Meteor  
+- Power Gem  
+- Earth Power  
+

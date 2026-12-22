@@ -1,0 +1,60 @@
+Regieleki @ Focus Sash  
+Ability: Transistor  
+Level: 50  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Timid Nature  
+- Protect  
+- Volt Switch  
+- Rising Voltage  
+- Electroweb  
+
+Raichu @ Raichunite X  
+Ability: Lightning Rod  
+Level: 50  
+EVs: 24 HP / 10 Atk / 32 Spe  
+Jolly Nature  
+- Fake Out  
+- Volt Tackle  
+- Reflect  
+- Feint  
+
+Latias @ Latiasite  
+Ability: Levitate  
+Level: 50  
+EVs: 24 HP / 10 Def / 32 Spe  
+Timid Nature  
+- Dragon Pulse  
+- Mist Ball  
+- Calm Mind  
+- Recover  
+
+Heatran @ Shuca Berry  
+Ability: Flash Fire  
+Level: 50  
+EVs: 15 HP / 32 SpA / 1 SpD / 18 Spe  
+Modest Nature  
+- Earth Power  
+- Magma Storm  
+- Dragon Pulse  
+- Protect  
+
+Incineroar @ Assault Vest  
+Ability: Intimidate  
+Level: 50  
+EVs: 28 HP / 20 Def / 14 SpD / 4 Spe  
+Impish Nature  
+- Snarl  
+- Fake Out  
+- Flare Blitz  
+- Throat Chop  
+
+Ninetales-Alola @ Light Clay  
+Ability: Snow Warning  
+Level: 50  
+EVs: 23 HP / 9 Def / 2 SpA / 32 Spe  
+Timid Nature  
+- Blizzard  
+- Aurora Veil  
+- Encore  
+- Protect  
+

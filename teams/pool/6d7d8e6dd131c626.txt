@@ -1,0 +1,54 @@
+Salamence @ Salamencite  
+Ability: Intimidate  
+EVs: 29 HP / 14 SpA / 23 Spe  
+Hasty Nature  
+- Hyper Voice  
+- Double-Edge  
+- Tailwind  
+- Protect  
+
+Regidrago @ Dragon Fang  
+Ability: Dragon's Maw  
+EVs: 3 HP / 15 Def / 30 SpA / 15 SpD / 3 Spe  
+Modest Nature  
+- Dragon Energy  
+- Draco Meteor  
+- Earth Power  
+- Protect  
+
+Kingambit @ Assault Vest  
+Ability: Defiant  
+EVs: 31 HP / 5 Atk / 29 SpD / 1 Spe  
+Adamant Nature  
+- Kowtow Cleave  
+- Iron Head  
+- Sucker Punch  
+- Low Kick  
+
+Farigiraf @ Sitrus Berry  
+Ability: Armor Tail  
+EVs: 27 HP / 19 Def / 20 SpD  
+Calm Nature  
+- Psychic  
+- Grass Knot  
+- Trick Room  
+- Protect  
+
+Sneasler @ White Herb  
+Ability: Unburden  
+EVs: 10 HP / 30 Atk / 9 Def / 17 Spe  
+Adamant Nature  
+- Close Combat  
+- Dire Claw  
+- Fake Out  
+- Protect  
+
+Camerupt @ Cameruptite  
+Ability: Solid Rock  
+EVs: 32 HP / 9 Def / 25 SpA  
+Quiet Nature  
+- Earth Power  
+- Heat Wave  
+- Ancient Power  
+- Protect  
+

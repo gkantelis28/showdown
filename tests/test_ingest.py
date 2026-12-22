@@ -1,7 +1,7 @@
 import csv
 import sys
 from showdown_vgc_agent import ingest_teams
-from showdown_vgc_agent.config import BATTLE_FORMAT
+from showdown_vgc_agent.config import BATTLE_FORMAT, TEAM_SOURCE
 
 
 def test_new_ingestion_preserves_and_revalidates_old_rows(tmp_path, monkeypatch):
@@ -19,7 +19,7 @@ def test_new_ingestion_preserves_and_revalidates_old_rows(tmp_path, monkeypatch)
     assert rows["old"]["valid"] == "no"
     assert rows["old"]["source"] == "Champions M-B"
     assert rows["new"]["valid"] == "yes"
-    assert rows["new"]["source"] == "Champions M-C"
+    assert rows["new"]["source"] == TEAM_SOURCE
     assert all(r["format"] == BATTLE_FORMAT for r in rows.values())
 
 

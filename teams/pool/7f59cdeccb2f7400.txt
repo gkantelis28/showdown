@@ -1,0 +1,60 @@
+Whimsicott @ Focus Sash  
+Ability: Prankster  
+Level: 50  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Timid Nature  
+- Moonblast  
+- Tailwind  
+- Encore  
+- Protect  
+
+Regidrago @ Choice Specs  
+Ability: Dragon's Maw  
+Level: 50  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Modest Nature  
+- Dragon Energy  
+- Ancient Power  
+- Dragon Pulse  
+- Earth Power  
+
+Gholdengo @ Life Orb  
+Ability: Good as Gold  
+Level: 50  
+EVs: 17 HP / 1 Def / 13 SpA / 21 SpD / 14 Spe  
+Modest Nature  
+- Make It Rain  
+- Nasty Plot  
+- Shadow Ball  
+- Protect  
+
+Rotom-Heat @ Choice Scarf  
+Ability: Levitate  
+Level: 50  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Timid Nature  
+- Overheat  
+- Discharge  
+- Volt Switch  
+- Trick  
+
+Sceptile @ Sceptilite  
+Ability: Overgrow  
+Level: 50  
+EVs: 4 HP / 32 SpA / 30 Spe  
+Timid Nature  
+- Energy Ball  
+- Dragon Pulse  
+- Earth Power  
+- Detect  
+
+Staraptor @ Staraptite  
+Ability: Intimidate  
+Level: 50  
+EVs: 29 HP / 1 Atk / 4 SpD / 32 Spe  
+Jolly Nature  
+- Brave Bird  
+- Close Combat  
+- Roost  
+- Protect  
+

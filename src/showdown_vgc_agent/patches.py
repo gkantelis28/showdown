@@ -60,13 +60,12 @@ def apply_poke_env_patches() -> None:
 
     AbstractBattle.parse_message = parse_message
 
-    from showdown_vgc_agent.config import BATTLE_FORMAT
-    if BATTLE_FORMAT.endswith("regmc"):
+    from showdown_vgc_agent.config import DEX_PATH
+    if DEX_PATH is not None:
         import json
-        from pathlib import Path
         from poke_env.battle import Pokemon
         from poke_env.data import to_id_str
-        data = json.loads((Path(__file__).parent / "data/champions_dex.json").read_text(encoding="utf-8"))
+        data = json.loads(DEX_PATH.read_text(encoding="utf-8"))
         stones = data["mega_stones"]
         original_mega = Pokemon.mega_evolve
 

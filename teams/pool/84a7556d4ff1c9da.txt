@@ -1,0 +1,60 @@
+Tyranitar @ Choice Scarf  
+Ability: Sand Stream  
+Level: 50  
+EVs: 32 HP / 24 Atk / 10 Spe  
+Jolly Nature  
+- Rock Slide  
+- Ice Punch  
+- Knock Off  
+- High Horsepower  
+
+Gliscor @ Toxic Orb  
+Ability: Poison Heal  
+Level: 50  
+EVs: 32 HP / 2 Atk / 32 Def  
+Adamant Nature  
+- Protect  
+- Tailwind  
+- Dual Wingbeat  
+- High Horsepower  
+
+Garchomp @ Garchompite  
+Ability: Sand Veil  
+Level: 50  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Modest Nature  
+- Dragon Pulse  
+- Earth Power  
+- Power Gem  
+- Protect  
+
+Klefki @ Light Clay  
+Ability: Prankster  
+Level: 50  
+EVs: 32 HP / 12 Def / 14 SpA / 8 SpD  
+Bold Nature  
+- Dazzling Gleam  
+- Light Screen  
+- Reflect  
+- Sandstorm  
+
+Rillaboom @ Assault Vest  
+Ability: Grassy Surge  
+Level: 50  
+EVs: 32 HP / 32 Atk / 2 SpD  
+Brave Nature  
+- Grassy Glide  
+- Fake Out  
+- High Horsepower  
+- Wood Hammer  
+
+Heatran @ Heatranite  
+Ability: Flash Fire  
+Level: 50  
+EVs: 10 HP / 32 SpA / 8 SpD / 16 Spe  
+Modest Nature  
+- Earth Power  
+- Protect  
+- Heat Wave  
+- Flash Cannon  
+

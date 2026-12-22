@@ -1,0 +1,54 @@
+Primarina @ Leftovers  
+Ability: Liquid Voice  
+EVs: 22 HP / 23 Def / 14 SpA / 7 Spe  
+Modest Nature  
+- Hyper Voice  
+- Moonblast  
+- Calm Mind  
+- Protect  
+
+Salamence-Mega @ Salamencite  
+Ability: Intimidate  
+EVs: 23 HP / 18 SpA / 2 SpD / 23 Spe  
+Timid Nature  
+- Hyper Voice  
+- Draco Meteor  
+- Tailwind  
+- Protect  
+
+Tyranitar-Mega @ Tyranitarite  
+Ability: Sand Stream  
+EVs: 18 HP / 16 Atk / 32 Spe  
+Jolly Nature  
+- Rock Slide  
+- Knock Off  
+- Dragon Dance  
+- Protect  
+
+Excadrill @ Focus Sash  
+Ability: Sand Rush  
+EVs: 2 HP / 32 Atk / 32 Spe  
+Adamant Nature  
+- High Horsepower  
+- Iron Head  
+- Rock Slide  
+- Protect  
+
+Rillaboom @ Assault Vest  
+Ability: Grassy Surge  
+EVs: 26 HP / 15 Atk / 20 SpD / 5 Spe  
+Adamant Nature  
+- Wood Hammer  
+- Grassy Glide  
+- High Horsepower  
+- Fake Out  
+
+Sneasler @ White Herb  
+Ability: Unburden  
+EVs: 22 HP / 12 Atk / 5 Def / 5 SpD / 22 Spe  
+Adamant Nature  
+- Close Combat  
+- Dire Claw  
+- Coaching  
+- Protect  
+

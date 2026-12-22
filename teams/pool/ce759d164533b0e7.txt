@@ -1,0 +1,60 @@
+Dondozo @ Rocky Helmet  
+Ability: Oblivious  
+Level: 50  
+EVs: 2 HP / 32 Atk / 32 Spe  
+Jolly Nature  
+- Wave Crash  
+- Order Up  
+- Earthquake  
+- Protect  
+
+Tatsugiri @ Tatsugirinite  
+Ability: Commander  
+Level: 50  
+EVs: 18 HP / 16 SpA / 32 Spe  
+Timid Nature  
+- Muddy Water  
+- Draco Meteor  
+- Icy Wind  
+- Protect  
+
+Regieleki @ Focus Sash  
+Ability: Transistor  
+Level: 50  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Timid Nature  
+- Thunderbolt  
+- Volt Switch  
+- Electroweb  
+- Protect  
+
+Staraptor @ Staraptite  
+Ability: Intimidate  
+Level: 50  
+EVs: 31 HP / 1 Atk / 2 SpD / 32 Spe  
+Jolly Nature  
+- Close Combat  
+- Brave Bird  
+- Roost  
+- Protect  
+
+Whimsicott @ Occa Berry  
+Ability: Prankster  
+Level: 50  
+EVs: 30 HP / 7 SpD / 29 Spe  
+Timid Nature  
+- Moonblast  
+- Tailwind  
+- Encore  
+- Charm  
+
+Heatran @ Assault Vest  
+Ability: Flash Fire  
+Level: 50  
+EVs: 27 HP / 20 SpA / 18 SpD / 1 Spe  
+Modest Nature  
+- Heat Wave  
+- Flash Cannon  
+- Earth Power  
+- Power Gem  
+

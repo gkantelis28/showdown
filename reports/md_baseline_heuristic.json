@@ -1,0 +1,24 @@
+{
+  "model_path": "models/md/carried.zip",
+  "team": "pool:eval",
+  "battles": 1000,
+  "timeout": null,
+  "opponent_team": "pool:eval",
+  "report": "reports/md_baseline_heuristic.json",
+  "concurrency": 4,
+  "server_port": 8010,
+  "seed": 909,
+  "ladder": false,
+  "vs": "heuristic",
+  "vs_model": null,
+  "stochastic": false,
+  "opponent_stochastic": false,
+  "format": "gen9championsvgc2026regmd",
+  "wins": 510,
+  "finished": 1000,
+  "win_rate": 0.51,
+  "wilson_95": [
+    0.4790369283267418,
+    0.5408865337015304
+  ]
+}

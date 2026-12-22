@@ -1,0 +1,60 @@
+Zangoose @ Toxic Orb  
+Ability: Toxic Boost  
+Level: 50  
+EVs: 27 HP / 32 Atk / 3 Def / 4 SpD  
+Brave Nature  
+- Facade  
+- Fake Out  
+- Knock Off  
+- Close Combat  
+
+Farigiraf @ Sitrus Berry  
+Ability: Armor Tail  
+Level: 50  
+EVs: 30 HP / 15 Def / 21 SpD  
+Calm Nature  
+- Protect  
+- Psychic  
+- Helping Hand  
+- Trick Room  
+
+Camerupt @ Cameruptite  
+Ability: Solid Rock  
+Level: 50  
+EVs: 32 HP / 2 Def / 32 SpA  
+Quiet Nature  
+- Protect  
+- Eruption  
+- Earth Power  
+- Heat Wave  
+
+Primarina @ Life Orb  
+Ability: Liquid Voice  
+Level: 50  
+EVs: 32 HP / 2 Def / 32 SpA  
+Quiet Nature  
+- Protect  
+- Haze  
+- Hyper Voice  
+- Moonblast  
+
+Regieleki @ Choice Specs  
+Ability: Transistor  
+Level: 50  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Modest Nature  
+- Electroweb  
+- Thunderbolt  
+- Volt Switch  
+- Thunder  
+
+Rillaboom @ Assault Vest  
+Ability: Grassy Surge  
+Level: 50  
+EVs: 32 HP / 32 Atk / 2 SpD  
+Adamant Nature  
+- Wood Hammer  
+- Grassy Glide  
+- Fake Out  
+- High Horsepower  
+

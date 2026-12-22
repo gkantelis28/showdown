@@ -1,0 +1,60 @@
+Chimecho @ Chimechite  
+Ability: Levitate  
+Level: 50  
+EVs: 25 HP / 4 Def / 7 SpA / 30 Spe  
+Modest Nature  
+- Psyshock  
+- Flash Cannon  
+- Skill Swap  
+- Trick Room  
+
+Whimsicott @ Focus Sash  
+Ability: Prankster  
+Level: 50  
+EVs: 24 HP / 32 SpA / 10 Spe  
+Modest Nature  
+- Moonblast  
+- Encore  
+- Tailwind  
+- Protect  
+
+Hawlucha @ Hawluchanite  
+Ability: Limber  
+Level: 50  
+EVs: 32 HP / 1 Def / 1 SpD / 32 Spe  
+Jolly Nature  
+- Cross Chop  
+- Feint  
+- Entrainment  
+- Detect  
+
+Garchomp @ Choice Band  
+Ability: Rough Skin  
+Level: 50  
+EVs: 6 HP / 14 Atk / 14 SpD / 32 Spe  
+Jolly Nature  
+- Dragon Claw  
+- Earthquake  
+- Stomping Tantrum  
+- Rock Slide  
+
+Heatran @ Shuca Berry  
+Ability: Flash Fire  
+Level: 50  
+EVs: 1 HP / 32 SpA / 1 SpD / 32 Spe  
+Timid Nature  
+- Flamethrower  
+- Earth Power  
+- Power Gem  
+- Protect  
+
+Cryogonal @ Choice Scarf  
+Ability: Levitate  
+Level: 50  
+EVs: 3 HP / 31 Def / 32 Spe  
+Timid Nature  
+- Sheer Cold  
+- Blizzard  
+- Freeze-Dry  
+- Icy Wind  
+

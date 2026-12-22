@@ -1,0 +1,60 @@
+Polteageist @ Weakness Policy  
+Ability: Weak Armor  
+Level: 50  
+EVs: 2 Def / 32 SpA / 32 Spe  
+Timid Nature  
+- Shadow Ball  
+- Stored Power  
+- Baton Pass  
+- Endure  
+
+Incineroar @ Chople Berry  
+Ability: Intimidate  
+Level: 50  
+EVs: 32 HP / 13 Def / 21 SpD  
+Careful Nature  
+- Flare Blitz  
+- Throat Chop  
+- Fake Out  
+- Parting Shot  
+
+Rillaboom @ Sitrus Berry  
+Ability: Grassy Surge  
+Level: 50  
+EVs: 32 HP / 11 Atk / 7 Def / 12 SpD / 4 Spe  
+Adamant Nature  
+- Wood Hammer  
+- Grassy Glide  
+- U-turn  
+- Fake Out  
+
+Archaludon @ Assault Vest  
+Ability: Stamina  
+Level: 50  
+EVs: 32 HP / 25 SpA / 1 SpD / 8 Spe  
+Modest Nature  
+- Electro Shot  
+- Dragon Pulse  
+- Flash Cannon  
+- Snarl  
+
+Floette-Eternal (F) @ Floettite  
+Ability: Flower Veil  
+Level: 50  
+EVs: 32 HP / 24 Def / 5 SpA / 5 Spe  
+Modest Nature  
+- Moonblast  
+- Draining Kiss  
+- Calm Mind  
+- Protect  
+
+Sableye @ Roseli Berry  
+Ability: Prankster  
+Level: 50  
+EVs: 32 HP / 9 Def / 25 SpD  
+Sassy Nature  
+- Shadow Sneak  
+- Will-O-Wisp  
+- Rain Dance  
+- Encore  
+

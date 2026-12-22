@@ -1,0 +1,60 @@
+Latios (M) @ Latiosite  
+Ability: Levitate  
+Level: 50  
+EVs: 16 HP / 1 Def / 20 SpA / 1 SpD / 28 Spe  
+Timid Nature  
+- Protect  
+- Luster Purge  
+- Draco Meteor  
+- Tailwind  
+
+Heatran @ Shuca Berry  
+Ability: Flash Fire  
+Level: 50  
+EVs: 32 HP / 10 Def / 15 SpA / 1 SpD / 8 Spe  
+Modest Nature  
+- Protect  
+- Heat Wave  
+- Flash Cannon  
+- Earth Power  
+
+Rillaboom @ Assault Vest  
+Ability: Grassy Surge  
+Level: 50  
+EVs: 23 HP / 15 Atk / 14 SpD / 14 Spe  
+Adamant Nature  
+- Grassy Glide  
+- Wood Hammer  
+- High Horsepower  
+- Fake Out  
+
+Milotic @ Leftovers  
+Ability: Competitive  
+Level: 50  
+EVs: 31 HP / 13 Def / 10 SpA / 12 Spe  
+Modest Nature  
+- Scald  
+- Ice Beam  
+- Haze  
+- Protect  
+
+Sylveon @ Fairy Feather  
+Ability: Pixilate  
+Level: 50  
+EVs: 19 HP / 30 Def / 15 SpA / 2 Spe  
+Modest Nature  
+- Protect  
+- Hyper Voice  
+- Quick Attack  
+- Hyper Beam  
+
+Raichu @ Raichunite Y  
+Ability: Lightning Rod  
+Level: 50  
+EVs: 24 HP / 18 Def / 24 Spe  
+Timid Nature  
+- Protect  
+- Zap Cannon  
+- Focus Blast  
+- Fake Out  
+

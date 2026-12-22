@@ -1,0 +1,60 @@
+Latias-Mega (F) @ Latiasite  
+Ability: Levitate  
+Level: 50  
+EVs: 22 HP / 9 Def / 10 SpA / 25 Spe  
+Modest Nature  
+- Draco Meteor  
+- Mist Ball  
+- Tailwind  
+- Protect  
+
+Heatran @ Life Orb  
+Ability: Flash Fire  
+Level: 50  
+EVs: 23 HP / 3 Def / 20 SpA / 1 SpD / 19 Spe  
+Modest Nature  
+- Heat Wave  
+- Earth Power  
+- Flash Cannon  
+- Protect  
+
+Rillaboom @ Assault Vest  
+Ability: Grassy Surge  
+Level: 50  
+EVs: 32 HP / 15 Atk / 1 Def / 4 SpD / 14 Spe  
+Adamant Nature  
+- Fake Out  
+- Wood Hammer  
+- Grassy Glide  
+- High Horsepower  
+
+Incineroar @ Sitrus Berry  
+Ability: Intimidate  
+Level: 50  
+EVs: 31 HP / 15 Def / 20 SpD  
+Careful Nature  
+- Fake Out  
+- Parting Shot  
+- Darkest Lariat  
+- Flare Blitz  
+
+Basculegion (M) @ Focus Sash  
+Ability: Adaptability  
+Level: 50  
+EVs: 2 HP / 32 Atk / 32 Spe  
+Adamant Nature  
+- Liquidation  
+- Aqua Jet  
+- Last Respects  
+- Protect  
+
+Sneasler @ Grassy Seed  
+Ability: Unburden  
+Level: 50  
+EVs: 2 HP / 32 Atk / 32 Spe  
+Adamant Nature  
+- Close Combat  
+- Dire Claw  
+- Rock Slide  
+- Protect  
+

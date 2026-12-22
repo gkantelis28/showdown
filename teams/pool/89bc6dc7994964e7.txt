@@ -1,0 +1,60 @@
+Typhlosion-Hisui @ Choice Specs  
+Ability: Frisk  
+Level: 50  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Timid Nature  
+- Eruption  
+- Overheat  
+- Shadow Ball  
+- Focus Blast  
+
+Regidrago @ Life Orb  
+Ability: Dragon's Maw  
+Level: 50  
+EVs: 4 HP / 30 SpA / 32 Spe  
+Timid Nature  
+- Draco Meteor  
+- Dragon Energy  
+- Earth Power  
+- Protect  
+
+Primarina @ Sitrus Berry  
+Ability: Liquid Voice  
+Level: 50  
+EVs: 22 HP / 24 Def / 4 SpA / 16 Spe  
+Modest Nature  
+- Protect  
+- Hyper Voice  
+- Moonblast  
+- Haze  
+
+Tsareena (F) @ Choice Scarf  
+Ability: Queenly Majesty  
+Level: 50  
+EVs: 2 HP / 32 Atk / 32 Spe  
+Jolly Nature  
+- Zen Headbutt  
+- Triple Axel  
+- Power Whip  
+- Low Sweep  
+
+Whimsicott @ Focus Sash  
+Ability: Prankster  
+Level: 50  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Timid Nature  
+- Moonblast  
+- Sunny Day  
+- Protect  
+- Tailwind  
+
+Glimmora @ Glimmoranite  
+Ability: Toxic Debris  
+Level: 50  
+EVs: 32 HP / 10 SpA / 6 SpD / 18 Spe  
+Modest Nature  
+- Spiky Shield  
+- Power Gem  
+- Earth Power  
+- Sludge Bomb  
+

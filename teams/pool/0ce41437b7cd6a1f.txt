@@ -1,0 +1,60 @@
+Regieleki @ Magnet  
+Ability: Transistor  
+Level: 50  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Modest Nature  
+- Electroweb  
+- Thunderbolt  
+- Substitute  
+- Protect  
+
+Clefable @ Leftovers  
+Ability: Unaware  
+Level: 50  
+EVs: 32 HP / 12 Def / 21 SpD / 1 Spe  
+Calm Nature  
+- Moonblast  
+- Flamethrower  
+- Follow Me  
+- Moonlight  
+
+Dragapult @ Mirror Herb  
+Ability: Clear Body  
+Level: 50  
+EVs: 2 HP / 32 Atk / 32 Spe  
+Adamant Nature  
+- Dragon Darts  
+- Acrobatics  
+- Phantom Force  
+- Protect  
+
+Scovillain @ Scovillainite  
+Ability: Moody  
+Level: 50  
+EVs: 32 HP / 19 Def / 15 SpD  
+Bold Nature  
+- Giga Drain  
+- Spicy Extract  
+- Leech Seed  
+- Rage Powder  
+
+Ninetales-Alola @ Focus Sash  
+Ability: Snow Warning  
+Level: 50  
+EVs: 5 HP / 3 Def / 32 SpA / 26 Spe  
+Timid Nature  
+- Blizzard  
+- Aurora Veil  
+- Moonblast  
+- Protect  
+
+Heatran @ Heatranite  
+Ability: Flash Fire  
+Level: 50  
+EVs: 14 HP / 18 Def / 5 SpA / 29 Spe  
+Modest Nature  
+- Heat Wave  
+- Earth Power  
+- Power Gem  
+- Protect  
+

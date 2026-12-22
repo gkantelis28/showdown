@@ -15,7 +15,7 @@ import random
 from poke_env.teambuilder import Teambuilder
 from poke_env.data import to_id_str
 
-from showdown_vgc_agent.config import TEAMS_DIR, BATTLE_FORMAT
+from showdown_vgc_agent.config import TEAMS_DIR, BATTLE_FORMAT, TEAM_SOURCE
 
 POOL_DIR = TEAMS_DIR / "pool"
 MANIFEST = POOL_DIR / "manifest.csv"
@@ -46,7 +46,7 @@ def load_pool_records(split: str = "train") -> list[tuple[str, str]]:
         raise ValueError("Pool validation is stale; run ingest_teams for the current format.")
     records, seen = [], set()
     # Prefer current-regulation provenance when identical exports recur.
-    rows.sort(key=lambda r: (r.get("source") != "Champions M-C", r["id"]))
+    rows.sort(key=lambda r: (r.get("source") != TEAM_SOURCE, r["id"]))
     for row in rows:
         text = (POOL_DIR / f'{row["id"]}.txt').read_text(encoding="utf-8")
         packed = Teambuilder.join_team(Teambuilder.parse_showdown_team(text))
@@ -74,8 +74,8 @@ class RandomPoolTeambuilder(Teambuilder):
         if teams is None:
             records = load_pool_records(split)
             teams = [text for text, _ in records]
-            self._current = [i for i, (_, source) in enumerate(records) if source == "Champions M-C"]
-            self._legacy = [i for i, (_, source) in enumerate(records) if source != "Champions M-C"]
+            self._current = [i for i, (_, source) in enumerate(records) if source == TEAM_SOURCE]
+            self._legacy = [i for i, (_, source) in enumerate(records) if source != TEAM_SOURCE]
         if not teams:
             raise ValueError("Team pool is empty.")
         # Pack once up front; yield_team is called at the start of every battle.

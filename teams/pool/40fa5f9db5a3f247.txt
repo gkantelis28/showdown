@@ -1,0 +1,60 @@
+Raichu-Mega-Y (F) @ Raichunite Y  
+Ability: Lightning Rod  
+Level: 50  
+EVs: 32 HP / 1 Def / 5 SpD / 28 Spe  
+Timid Nature  
+- Zap Cannon  
+- Focus Blast  
+- Fake Out  
+- Protect  
+
+Sneasler @ White Herb  
+Ability: Unburden  
+Level: 50  
+EVs: 10 HP / 14 Atk / 12 SpD / 30 Spe  
+Adamant Nature  
+- Close Combat  
+- Dire Claw  
+- Fake Out  
+- Protect  
+
+Salamence-Mega @ Salamencite  
+Ability: Intimidate  
+Level: 50  
+EVs: 13 HP / 15 SpA / 6 SpD / 32 Spe  
+Timid Nature  
+- Hyper Voice  
+- Draco Meteor  
+- Tailwind  
+- Protect  
+
+Primarina (M) @ Leftovers  
+Ability: Liquid Voice  
+Level: 50  
+EVs: 21 HP / 24 Def / 4 SpA / 17 Spe  
+Modest Nature  
+- Hyper Voice  
+- Moonblast  
+- Calm Mind  
+- Protect  
+
+Rillaboom (M) @ Assault Vest  
+Ability: Grassy Surge  
+Level: 50  
+EVs: 28 HP / 25 Atk / 1 SpD / 12 Spe  
+Adamant Nature  
+- Grassy Glide  
+- Wood Hammer  
+- Fake Out  
+- High Horsepower  
+
+Heatran (M) @ Shuca Berry  
+Ability: Flash Fire  
+Level: 50  
+EVs: 19 HP / 7 Def / 23 SpA / 17 Spe  
+Modest Nature  
+- Heat Wave  
+- Flash Cannon  
+- Earth Power  
+- Protect  
+

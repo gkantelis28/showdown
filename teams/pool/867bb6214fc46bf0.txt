@@ -1,0 +1,62 @@
+Primarina @ Assault Vest  
+Ability: Liquid Voice  
+Level: 50  
+EVs: 28 HP / 22 Def / 14 SpA / 2 Spe  
+Modest Nature  
+- Hyper Voice  
+- Moonblast  
+- Aqua Jet  
+- Dazzling Gleam  
+
+Armarouge @ Weakness Policy  
+Ability: Weak Armor  
+Level: 50  
+Tera Type: Fire  
+EVs: 29 HP / 4 Def / 10 SpA / 2 SpD / 21 Spe  
+Modest Nature  
+- Heat Wave  
+- Stored Power  
+- Expanding Force  
+- Protect  
+
+Indeedee-F @ Terrain Extender  
+Ability: Psychic Surge  
+Level: 50  
+EVs: 32 HP / 32 Def / 2 SpD  
+Bold Nature  
+- Follow Me  
+- Light Screen  
+- Psychic  
+- Heal Pulse  
+
+Salamence @ Salamencite  
+Ability: Intimidate  
+Level: 50  
+Tera Type: Dragon  
+EVs: 31 HP / 1 Def / 11 SpD / 23 Spe  
+Jolly Nature  
+- Double-Edge  
+- Tailwind  
+- Protect  
+- Earthquake  
+
+Sneasler @ Psychic Seed  
+Ability: Unburden  
+Level: 50  
+EVs: 20 HP / 12 Atk / 15 Def / 1 SpD / 18 Spe  
+Adamant Nature  
+- Dire Claw  
+- Protect  
+- Throat Chop  
+- Close Combat  
+
+Regidrago @ Dragon Fang  
+Ability: Dragon's Maw  
+Level: 50  
+EVs: 3 Def / 30 SpA / 1 SpD / 32 Spe  
+Modest Nature  
+- Dragon Energy  
+- Draco Meteor  
+- Dragon Pulse  
+- Protect  
+

@@ -1,0 +1,60 @@
+Glimmora @ Focus Sash  
+Ability: Toxic Debris  
+Level: 50  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Timid Nature  
+- Power Gem  
+- Sludge Bomb  
+- Mortal Spin  
+- Spiky Shield  
+
+Dondozo @ Leftovers  
+Ability: Unaware  
+Level: 50  
+EVs: 3 HP / 31 SpD / 32 Spe  
+Adamant Nature  
+- Wave Crash  
+- Earthquake  
+- Order Up  
+- Protect  
+
+Tatsugiri @ Toxic Orb  
+Ability: Commander  
+Level: 50  
+EVs: 32 SpA / 2 SpD / 32 Spe  
+Modest Nature  
+- Muddy Water  
+- Draco Meteor  
+- Endure  
+- Protect  
+
+Latias (F) @ Latiasite  
+Ability: Levitate  
+Level: 50  
+EVs: 31 HP / 2 Def / 1 SpA / 32 Spe  
+Timid Nature  
+- Dragon Pulse  
+- Stored Power  
+- Psych Up  
+- Recover  
+
+Flamigo @ Sitrus Berry  
+Ability: Costar  
+Level: 50  
+EVs: 31 HP / 1 Atk / 2 Def / 32 Spe  
+Jolly Nature  
+- Dual Wingbeat  
+- Close Combat  
+- Roost  
+- Protect  
+
+Metagross @ Choice Band  
+Ability: Clear Body  
+Level: 50  
+EVs: 32 HP / 32 Atk / 1 SpD / 1 Spe  
+Adamant Nature  
+- Iron Head  
+- Hammer Arm  
+- Psychic Fangs  
+- Explosion  
+

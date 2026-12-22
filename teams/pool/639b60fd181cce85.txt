@@ -1,0 +1,60 @@
+Regigigas @ Leftovers  
+Ability: Slow Start  
+Level: 50  
+EVs: 32 Atk / 2 SpD / 32 Spe  
+Jolly Nature  
+- Double-Edge  
+- Knock Off  
+- Drain Punch  
+- Protect  
+
+Starmie @ Starminite  
+Ability: Natural Cure  
+Level: 50  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Timid Nature  
+- Scald  
+- Psychic  
+- Skill Swap  
+- Protect  
+
+Grimmsnarl (M) @ Rocky Helmet  
+Ability: Prankster  
+Level: 50  
+EVs: 32 HP / 32 SpD / 2 Spe  
+Careful Nature  
+- Spirit Break  
+- Light Screen  
+- Fake Out  
+- Parting Shot  
+
+Sinistcha @ Sitrus Berry  
+Ability: Hospitality  
+Level: 50  
+EVs: 32 HP / 24 Def / 10 SpD  
+Bold Nature  
+- Matcha Gotcha  
+- Rage Powder  
+- Life Dew  
+- Trick Room  
+
+Archaludon @ Assault Vest  
+Ability: Stamina  
+Level: 50  
+EVs: 24 HP / 12 SpA / 15 SpD / 15 Spe  
+Timid Nature  
+- Dragon Pulse  
+- Flash Cannon  
+- Snarl  
+- Aura Sphere  
+
+Dragapult @ Life Orb  
+Ability: Clear Body  
+Level: 50  
+EVs: 2 HP / 32 Atk / 32 Spe  
+Jolly Nature  
+- Dragon Darts  
+- Phantom Force  
+- Psychic Fangs  
+- Protect  
+

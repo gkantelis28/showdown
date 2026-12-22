@@ -1,0 +1,57 @@
+ted (Porygon-Z) @ Choice Scarf  
+Ability: Adaptability  
+EVs: 1 HP / 32 SpA / 1 SpD / 32 Spe  
+Timid Nature  
+Shiny: Yes  
+- Tri Attack  
+- Ice Beam  
+- Volt Switch  
+- Hyper Beam  
+
+jimmy (Rillaboom) @ Assault Vest  
+Ability: Grassy Surge  
+EVs: 32 HP / 15 Atk / 6 SpD / 13 Spe  
+Adamant Nature  
+Shiny: Yes  
+- Grassy Glide  
+- Wood Hammer  
+- High Horsepower  
+- Fake Out  
+
+paul (Sneasler) @ Grassy Seed  
+Ability: Unburden  
+EVs: 2 HP / 32 Atk / 32 Spe  
+Adamant Nature  
+- Close Combat  
+- Dire Claw  
+- Acrobatics  
+- Fake Out  
+
+jim (Heatran) @ Shuca Berry  
+Ability: Flash Fire  
+EVs: 26 HP / 2 Def / 20 SpA / 18 Spe  
+Modest Nature  
+- Heat Wave  
+- Flash Cannon  
+- Earth Power  
+- Protect  
+
+bob (Garchomp) @ Garchompite Z  
+Ability: Rough Skin  
+EVs: 2 HP / 32 SpA / 32 Spe  
+Modest Nature  
+- Protect  
+- Earth Power  
+- Power Gem  
+- Dragon Pulse  
+
+james (Basculegion) @ Focus Sash  
+Ability: Adaptability  
+EVs: 32 Atk / 2 Def / 32 Spe  
+Adamant Nature  
+Shiny: Yes  
+- Last Respects  
+- Aqua Jet  
+- Wave Crash  
+- Flip Turn  
+

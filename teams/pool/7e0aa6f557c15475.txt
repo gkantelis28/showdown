@@ -1,0 +1,60 @@
+Camerupt @ Cameruptite  
+Ability: Solid Rock  
+Level: 50  
+EVs: 32 HP / 2 Def / 32 SpA  
+Quiet Nature  
+- Heat Wave  
+- Ancient Power  
+- Earth Power  
+- Protect  
+
+Raichu @ Raichunite Y  
+Ability: Lightning Rod  
+Level: 50  
+EVs: 28 HP / 14 Def / 24 Spe  
+Timid Nature  
+- Zap Cannon  
+- Focus Blast  
+- Protect  
+- Fake Out  
+
+Rillaboom @ Assault Vest  
+Ability: Grassy Surge  
+Level: 50  
+EVs: 32 HP / 15 Atk / 1 Def / 17 SpD / 1 Spe  
+Adamant Nature  
+- Grassy Glide  
+- Wood Hammer  
+- U-turn  
+- Fake Out  
+
+Incineroar @ Mirror Herb  
+Ability: Intimidate  
+Level: 50  
+EVs: 31 HP / 23 Def / 10 SpD / 2 Spe  
+Relaxed Nature  
+- Flare Blitz  
+- Darkest Lariat  
+- Fake Out  
+- Parting Shot  
+
+Primarina @ Leftovers  
+Ability: Liquid Voice  
+Level: 50  
+EVs: 32 HP / 25 Def / 4 SpA / 5 SpD  
+Quiet Nature  
+- Hyper Voice  
+- Calm Mind  
+- Moonblast  
+- Protect  
+
+Farigiraf @ Sitrus Berry  
+Ability: Armor Tail  
+Level: 50  
+EVs: 32 HP / 14 Def / 20 SpD  
+Calm Nature  
+- Psychic  
+- Helping Hand  
+- Trick Room  
+- Protect  
+

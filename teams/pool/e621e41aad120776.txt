@@ -1,0 +1,60 @@
+Latias (F) @ Haban Berry  
+Ability: Levitate  
+Level: 50  
+EVs: 32 HP / 16 Def / 2 SpA / 3 SpD / 13 Spe  
+Timid Nature  
+- Draco Meteor  
+- Mist Ball  
+- Tailwind  
+- Sunny Day  
+
+Heatran-Mega @ Heatranite  
+Ability: Water Compaction  
+Level: 50  
+EVs: 31 HP / 10 SpA / 9 SpD / 16 Spe  
+Modest Nature  
+- Magma Storm  
+- Flash Cannon  
+- Earth Power  
+- Protect  
+
+Ninetales-Alola @ Focus Sash  
+Ability: Snow Warning  
+Level: 50  
+EVs: 1 HP / 32 SpA / 1 SpD / 32 Spe  
+Timid Nature  
+- Blizzard  
+- Freeze-Dry  
+- Aurora Veil  
+- Protect  
+
+Rillaboom @ Assault Vest  
+Ability: Grassy Surge  
+Level: 50  
+EVs: 32 HP / 19 Atk / 3 Def / 10 SpD / 2 Spe  
+Adamant Nature  
+- Wood Hammer  
+- Grassy Glide  
+- High Horsepower  
+- Fake Out  
+
+Basculegion (M) @ Choice Scarf  
+Ability: Adaptability  
+Level: 50  
+EVs: 21 Atk / 13 Def / 32 Spe  
+Jolly Nature  
+- Wave Crash  
+- Last Respects  
+- Flip Turn  
+- Aqua Jet  
+
+Pawmot @ Life Orb  
+Ability: Iron Fist  
+Level: 50  
+EVs: 2 HP / 32 Atk / 32 Spe  
+Jolly Nature  
+- Double Shock  
+- Close Combat  
+- Fake Out  
+- Protect  
+

@@ -1,0 +1,60 @@
+Regice @ Assault Vest  
+Ability: Ice Body  
+Level: 50  
+EVs: 32 HP / 2 Def / 32 SpA  
+Modest Nature  
+- Ancient Power  
+- Thunderbolt  
+- Focus Blast  
+- Blizzard  
+
+Froslass (F) @ Froslassite  
+Ability: Cursed Body  
+Level: 50  
+EVs: 32 HP / 2 SpA / 32 Spe  
+Timid Nature  
+- Aurora Veil  
+- Shadow Ball  
+- Blizzard  
+- Protect  
+
+Primarina @ Life Orb  
+Ability: Liquid Voice  
+Level: 50  
+EVs: 12 HP / 28 Def / 14 SpA / 12 Spe  
+Modest Nature  
+- Hyper Voice  
+- Moonblast  
+- Haze  
+- Protect  
+
+Terrakion @ Focus Sash  
+Ability: Justified  
+Level: 50  
+EVs: 2 HP / 32 Atk / 32 Spe  
+Jolly Nature  
+- Quick Attack  
+- Close Combat  
+- Rock Slide  
+- Protect  
+
+Volcarona @ Leftovers  
+Ability: Flame Body  
+Level: 50  
+EVs: 32 HP / 29 Def / 1 SpA / 4 Spe  
+Timid Nature  
+- Flamethrower  
+- Quiver Dance  
+- Giga Drain  
+- Protect  
+
+Rillaboom @ Miracle Seed  
+Ability: Grassy Surge  
+Level: 50  
+EVs: 32 HP / 15 Atk / 9 SpD / 10 Spe  
+Adamant Nature  
+- Grassy Glide  
+- Wood Hammer  
+- High Horsepower  
+- Fake Out  
+

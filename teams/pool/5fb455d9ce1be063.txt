@@ -1,0 +1,54 @@
+Kingambit @ Assault Vest  
+Ability: Defiant  
+Level: 50  
+Brave Nature  
+- Sucker Punch  
+- Kowtow Cleave  
+- Iron Head  
+- Low Kick  
+
+Indeedee-F @ Rocky Helmet  
+Ability: Psychic Surge  
+Level: 50  
+Relaxed Nature  
+- Follow Me  
+- Helping Hand  
+- Mystical Fire  
+- Trick Room  
+
+Camerupt @ Cameruptite  
+Ability: Solid Rock  
+Level: 50  
+Quiet Nature  
+- Earth Power  
+- Heat Wave  
+- Ancient Power  
+- Protect  
+
+Hatterene @ Life Orb  
+Ability: Magic Bounce  
+Level: 50  
+Quiet Nature  
+- Trick Room  
+- Dazzling Gleam  
+- Expanding Force  
+- Psychic  
+
+Gallade @ Focus Sash  
+Ability: Sharpness  
+Level: 50  
+Brave Nature  
+- Psycho Cut  
+- Sacred Sword  
+- Wide Guard  
+- Trick Room  
+
+Farigiraf @ Sitrus Berry  
+Ability: Armor Tail  
+Level: 50  
+Relaxed Nature  
+- Trick Room  
+- Helping Hand  
+- Roar  
+- Thunderbolt  
+

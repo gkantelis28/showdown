@@ -1,6 +1,6 @@
 # Showdown VGC learning agent
 
-A Pokémon Champions **Regulation M-C** doubles policy that learns team selection
+A Pokémon Champions **Regulation M-D** doubles policy that learns team selection
 and battle decisions across many teams. High-level strength is the research
 target, not an established result of this repository.
 
@@ -8,19 +8,30 @@ See [the audit and training plan](docs/TRAINING_PLAN.md). The previous README
 and historical M-B benchmark claims are preserved in
 [HISTORICAL_README.md](docs/HISTORICAL_README.md).
 
-[Latest loss analysis and preview experiment](docs/LOSS_ANALYSIS.md), November
-11: 81 tests pass. The retained league champion wins 42.9% against DamagePlayer
-with learned preview versus 37.8% with random preview (1,000 games each).
-Training is stopped; the next work is tactical analysis of Protect and joint
-targeting. [League results](docs/LONG_RUN.md) document the earlier gains.
-High-level competitive strength has not been demonstrated.
+## Status: ported to M-D (December 22)
+
+The M-C league champion, carried into M-D without further training, on held-out
+teams (1,000 games each, deterministic, seed 909):
+
+| Opponent | Win rate | 95% interval |
+| --- | ---: | ---: |
+| DamagePlayer | 39.5% | 36.5-42.6% |
+| Heuristic | 51.0% | 47.9-54.1% |
+| Max-damage | 67.6% | 64.6-70.4% |
+
+These are the baseline for M-D fine-tuning. The team pool changed, so they are
+not comparable with M-C numbers. No M-D training has been run.
+
+Earlier M-C work: [loss analysis and preview experiment](docs/LOSS_ANALYSIS.md)
+and [league results](docs/LONG_RUN.md). High-level competitive strength has not
+been demonstrated.
 
 ## Current design
 
-- **Teams:** 406 new M-C and 551 older exports validate against M-C. After
-  exact packed-team deduplication: 949 teams, split into 751 training and 198
-  evaluation teams. Variants with the same six species stay in one split.
-  Both players sample teams; M-C provenance gets 80% of draws when available.
+- **Teams:** 301 M-D, 406 M-C and 551 M-B exports validate against M-D. After
+  exact packed-team deduplication: 1249 teams, split into 991 training and
+  258 evaluation teams. Variants with the same six species stay in one split.
+  Both players sample teams; M-D provenance gets 80% of draws.
 - **Actions:** one masked distribution over 47 × 47 action pairs. Same-target
   switches and double Mega Evolution cannot be sampled. Battle actions use
   strict validation. Bring-four/lead-two preview is learned in two pair picks.
@@ -44,7 +55,7 @@ python -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements-tested.txt
 .venv/Scripts/python.exe -m pip install -e ".[dev]"
 git clone https://github.com/smogon/pokemon-showdown.git vendor/pokemon-showdown
-git -C vendor/pokemon-showdown checkout a5df8274e85b0889bf2a9b3422a08b39732374fc
+git -C vendor/pokemon-showdown checkout 8d01c971dc3896917e331e34fa43fe266fc71f93
 Set-Location vendor/pokemon-showdown
 npm.cmd ci --ignore-scripts
 node build
@@ -52,8 +63,23 @@ node pokemon-showdown start --no-security 8010
 ```
 
 Leave the local server running and open a second terminal in this repository.
-The older sibling server at `../pokemon-showdown` lacks M-C; port 8010 avoids
-accidentally using it. The new server checkout is ignored by Git.
+The older sibling server at `../pokemon-showdown` lacks M-D; port 8010 avoids
+accidentally using it. The server checkout is ignored by Git.
+
+M-C is no longer in current Showdown. To reproduce M-C results, check out
+`a5df8274e85b0889bf2a9b3422a08b39732374fc` in a second directory (here
+`vendor/pokemon-showdown-regmc`), build and start it, and set
+`SVA_BATTLE_FORMAT=gen9championsvgc2026regmc`. The M-C pool manifest is saved
+as `teams/pool/manifest_regmc.csv`; copy it over `manifest.csv` first.
+
+## Carrying a checkpoint into M-D
+
+M-D adds items and abilities to the vocabulary, so M-C checkpoints need wider
+embedding tables before they load:
+
+```powershell
+.venv/Scripts/python.exe -m showdown_vgc_agent.carry_over models/league_run/round_001.zip models/md/carried.zip
+```
 
 ## Training
 
@@ -88,25 +114,25 @@ Training defaults to the training pool on both sides; evaluation defaults to
 evaluation. `--team sample_team.txt` uses a fixed team. Seeds control team draws
 and learner initialization; Showdown battle RNG remains unseeded.
 
-**Start a fresh M-C policy.** Old M-B checkpoints are preserved, but have a
-different observation, vocabulary and action space. Their benchmark scores are
-not directly comparable to the multi-team M-C task.
+Old M-B checkpoints have a different observation, vocabulary and action space
+and cannot be carried over this way.
 
 ## Updating teams/data and testing
 
 ```powershell
-.venv/Scripts/python.exe -m showdown_vgc_agent.ingest_teams --xlsx "VGCPastes Repository (1).xlsx" --sheet "Champions M-C"
+.venv/Scripts/python.exe -m showdown_vgc_agent.ingest_teams --xlsx "VGCPastes Repository - Champions M-D.csv"
 .venv/Scripts/python.exe -m pytest -q
 tensorboard --logdir runs
 ```
 
 The importer preserves older manifest entries and revalidates all cached
 exports. It records provenance and errors in `teams/pool/manifest.csv` and
-never executes spreadsheet content. Three new exports and five older exports
-are excluded for validation errors; their spreads/moves were not guessed.
+never executes spreadsheet content. It accepts an `.xlsx` tab or its `.csv`
+export. Invalid teams are excluded; their spreads and moves are not guessed.
 
 After deliberately updating/rebuilding Showdown, run
-`node scripts/sync_champions.cjs`, revalidate teams and rerun tests. Preserve
+`node scripts/sync_champions.cjs` (server directory and format are optional
+arguments), revalidate teams and rerun tests. Preserve
 old code/data alongside old checkpoints: changed metadata can change policy
 semantics even when vector dimensions match.
 

@@ -1,0 +1,24 @@
+{
+  "model_path": "models/md/carried.zip",
+  "team": "pool:eval",
+  "battles": 40,
+  "timeout": null,
+  "opponent_team": "pool:eval",
+  "report": "reports/md_smoke.json",
+  "concurrency": 8,
+  "server_port": 8010,
+  "seed": 909,
+  "ladder": false,
+  "vs": "damage",
+  "vs_model": null,
+  "stochastic": false,
+  "opponent_stochastic": false,
+  "format": "gen9championsvgc2026regmd",
+  "wins": 16,
+  "finished": 40,
+  "win_rate": 0.4,
+  "wilson_95": [
+    0.2634811061240136,
+    0.5540438017260649
+  ]
+}
