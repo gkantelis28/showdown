@@ -1,7 +1,10 @@
 import pytest
 import torch
+from gymnasium.spaces import Box
 
-from showdown_vgc_agent.carry_over import widen
+from showdown_vgc_agent.carry_over import raise_bounds, widen
+from showdown_vgc_agent.config import BATTLE_FORMAT
+from showdown_vgc_agent.envs import VGCDoublesEnv
 
 
 def test_widen_copies_unknown_row_and_pads_optimizer():
@@ -23,3 +26,14 @@ def test_widen_refuses_to_shrink():
     params = {"policy": {"x.move_embedding.weight": torch.zeros(4, 2)}}
     with pytest.raises(ValueError):
         widen(params, {"move_embedding": 3})
+
+
+def test_raised_bounds_match_the_environment():
+    env = VGCDoublesEnv(battle_format=BATTLE_FORMAT, start_listening=False)
+    expected = next(iter(env.observation_spaces.values()))
+    expected = getattr(expected, "spaces", {}).get("observation", expected)
+    stale = Box(low=expected.low.copy(), high=expected.high.copy(), dtype=expected.dtype)
+    stale.high[stale.high > 1] -= 1
+    assert stale != expected
+    raise_bounds(stale)
+    assert stale == expected

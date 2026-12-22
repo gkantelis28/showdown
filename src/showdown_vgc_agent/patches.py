@@ -90,8 +90,12 @@ def apply_poke_env_patches() -> None:
 
         def available_moves_from_request(self, request):
             moves = original_available_moves(self, request)
-            targets = {entry["id"]: entry["target"] for entry in request["moves"]
-                       if "target" in entry}
+            # A locked-in move (Outrage, recharge, a charging turn) arrives
+            # with no target, and the server then demands one as for a
+            # "normal" move, whatever the dex says. It substitutes the
+            # locked target itself, so any legal choice will do.
+            targets = {entry["id"]: entry.get("target", "normal")
+                       for entry in request["moves"]}
             for move in moves:
                 if move.id in targets:
                     move.request_target = targets[move.id]

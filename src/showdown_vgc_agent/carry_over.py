@@ -18,6 +18,7 @@ from pathlib import Path
 import torch
 from stable_baselines3.common.save_util import load_from_zip_file, save_to_zip_file
 
+from showdown_vgc_agent.features import ABILITY_OFFSET, ITEM_OFFSET, MOVE_OFFSET, OBSERVATION_SIZE
 from showdown_vgc_agent.vocab import N_ABILITIES, N_ITEMS, N_MOVES
 
 TABLE_SIZES = {"item_embedding": N_ITEMS, "ability_embedding": N_ABILITIES,
@@ -56,6 +57,16 @@ def widen(params: dict, sizes: dict[str, int] = TABLE_SIZES) -> dict[str, tuple[
     return changed
 
 
+def raise_bounds(space) -> None:
+    """Raise the saved Box's vocabulary-index limits to the target sizes.
+
+    Training refuses to resume unless they equal the environment's.
+    """
+    space.high[ITEM_OFFSET:ABILITY_OFFSET] = N_ITEMS - 1
+    space.high[ABILITY_OFFSET:MOVE_OFFSET] = N_ABILITIES - 1
+    space.high[MOVE_OFFSET:OBSERVATION_SIZE] = N_MOVES - 1
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -66,6 +77,7 @@ def main() -> None:
         parser.error(f"{args.output} already exists")
     data, params, variables = load_from_zip_file(args.source, device="cpu")
     changed = widen(params)
+    raise_bounds(data["observation_space"])
     args.output.parent.mkdir(parents=True, exist_ok=True)
     save_to_zip_file(args.output, data=data, params=params, pytorch_variables=variables)
     print(f"Wrote {args.output}; grew {changed or 'nothing'}")
