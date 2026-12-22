@@ -22,11 +22,20 @@ teams (1,000 games each, deterministic, seed 909):
 These are the baseline for M-D fine-tuning. The team pool changed, so they are
 not comparable with M-C numbers.
 
-One 500,000-step M-D league round (`models/md_league`) did not earn a
-promotion: 51.8% head-to-head against the carried champion (95% interval
-48.7-54.9%), 52.0% vs heuristic (start 51.9%), 70.3% vs max-damage (start
-70.7%) on seed 303, and 41.8% vs DamagePlayer on seed 909 (start 39.5%). None
-of these differences is larger than noise. The carried model is still champion.
+Four 500,000-step M-D league rounds (`models/md_league`, to 9,528,804 steps) did
+not earn a promotion, so the run stopped at its patience limit:
+
+| Round | Head to head vs carried | Heuristic (start 51.9%) | Max-damage (start 70.7%) |
+| --- | ---: | ---: | ---: |
+| 0 | 51.8% | 52.0% | 70.3% |
+| 1 | 53.0% | 51.7% | 72.9% |
+| 2 | 52.4% | 53.5% | 71.6% |
+| 3 | 50.3% | 55.5% | 72.8% |
+
+Each round is 1000 games per column (scripted opponents on seed 303); no
+head-to-head 95% interval cleared 50%. Against DamagePlayer on seed 909 the last
+model scored 42.0% (39.0-45.1%) versus 39.5% at the start. Any gain is too small
+to separate from noise at this sample size. The carried model is still champion.
 
 Earlier M-C work: [loss analysis and preview experiment](docs/LOSS_ANALYSIS.md)
 and [league results](docs/LONG_RUN.md). High-level competitive strength has not
