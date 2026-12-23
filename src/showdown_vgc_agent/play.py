@@ -121,6 +121,12 @@ async def main() -> None:
         action="store_true",
         help="With --vs-model: the opponent samples instead of playing its argmax.",
     )
+    parser.add_argument(
+        "--damage-check",
+        action="store_true",
+        help="Let the damage calculator pick among the model's five favorite "
+        "move pairs (attack and target only). Applies to model_path, not the opponent.",
+    )
     args = parser.parse_args()
     if args.vs and args.vs_model:
         parser.error("choose --vs or --vs-model, not both")
@@ -137,6 +143,7 @@ async def main() -> None:
         account_configuration=AccountConfiguration.generate("Policy", rand=True),
         policy=MaskablePPO.load(args.model_path).policy,
         deterministic=not args.stochastic,
+        damage_check=args.damage_check,
         battle_format=BATTLE_FORMAT,
         team=team,
         server_configuration=server,

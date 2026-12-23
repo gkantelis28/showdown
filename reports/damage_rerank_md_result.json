@@ -1,0 +1,42 @@
+{
+  "primary_damage": {
+    "control_wins": 432,
+    "treatment_wins": 505,
+    "battles_per_arm": 1000,
+    "difference": 0.073,
+    "difference_95": [
+      0.0294,
+      0.1166
+    ],
+    "p_two_sided": 0.0011
+  },
+  "follow_up_heuristic": {
+    "control_wins": 516,
+    "treatment_wins": 594,
+    "battles_per_arm": 1000,
+    "difference": 0.078,
+    "difference_95": [
+      0.0346,
+      0.1214
+    ],
+    "p_two_sided": 0.0004
+  },
+  "follow_up_max_damage": {
+    "control_wins": 684,
+    "treatment_wins": 733,
+    "battles_per_arm": 1000,
+    "difference": 0.049,
+    "difference_95": [
+      0.0092,
+      0.0888
+    ],
+    "p_two_sided": 0.0159
+  },
+  "passed": true,
+  "rule_counts_damage": {
+    "move_turns": 5529,
+    "turns_with_alternatives": 4784,
+    "changed_turns": 2385,
+    "calculator_failures": 0
+  }
+}

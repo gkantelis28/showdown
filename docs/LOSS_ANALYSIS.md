@@ -141,6 +141,25 @@ moves from 4.4% to 24.5% and won 439/1,000 against the control's 432/1,000:
 ([result](../reports/protect_rule_md_result.json)). This rules out a large gain
 from this simple rule, not every smarter use of Protect.
 
+### Damage-calculator check on attacks (M-D) - passed
+
+`scripts/damage_rerank.py` takes the policy's five most likely joint actions and
+plays the one DamagePlayer's damage scoring rates highest. Only the attack and its
+foe target may change; switches, support moves and Mega flags stay as chosen. It
+changed 2,385 of 5,529 move turns. Champion weights are unchanged; 1,000 games per
+cell, seed 1103:
+
+| Opponent | Without | With | Difference (95% interval) |
+| --- | ---: | ---: | ---: |
+| DamagePlayer (primary) | 43.2% | 50.5% | +7.3 (+2.9 to +11.7), p = 0.001 |
+| Heuristic | 51.6% | 59.4% | +7.8 (+3.5 to +12.1) |
+| Max-damage | 68.4% | 73.3% | +4.9 (+0.9 to +8.9) |
+
+The DamagePlayer test was [predeclared](../reports/damage_rerank_md_protocol.json);
+the other two were run afterwards as that protocol's generalization check
+([results](../reports/damage_rerank_md_result.json)). All are scripted opponents.
+Five candidates is the only setting tried. Use it with `play.py --damage-check`.
+
 ## Decision and next work
 
 Retain the champion, its learned preview, and current training settings.

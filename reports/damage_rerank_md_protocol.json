@@ -1,0 +1,15 @@
+{
+  "written": "2026-12-22, before the treatment arm was run",
+  "question": "Does a damage-calculator check on the policy's attacks raise the M-D champion's win rate?",
+  "model": "models/md/carried.zip",
+  "format": "gen9championsvgc2026regmd",
+  "opponent": "damage",
+  "seed": 1103,
+  "battles_per_arm": 1000,
+  "control": "models/audit/protect_md_champion (already collected: 432/1000)",
+  "treatment": "scripts/damage_rerank.py, top 5 joint actions, only attack move and foe target may change",
+  "test": "unpaired two-proportion z test, two-sided",
+  "pass": "treatment wins more and p < 0.05",
+  "power_note": "about 80% power only for differences of roughly 6 points or more",
+  "caveat": "the opponent's moves are chosen with the same calculator and scoring, so a gain here may not carry to other opponents; if it passes, check against heuristic and max_damage"
+}

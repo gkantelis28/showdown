@@ -37,6 +37,15 @@ head-to-head 95% interval cleared 50%. Against DamagePlayer on seed 909 the last
 model scored 42.0% (39.0-45.1%) versus 39.5% at the start. Any gain is too small
 to separate from noise at this sample size. The carried model is still champion.
 
+A damage-calculator check on the champion's attacks (no retraining) does help:
+50.5% vs 43.2% against DamagePlayer over 1000 games each, with similar gains
+against the other scripted bots ([details](docs/LOSS_ANALYSIS.md)). Turn it on
+with `--damage-check`, for example to challenge the agent from the browser:
+
+```powershell
+.venv/Scripts/python.exe -m showdown_vgc_agent.play models/md/carried.zip --damage-check
+```
+
 Earlier M-C work: [loss analysis and preview experiment](docs/LOSS_ANALYSIS.md)
 and [league results](docs/LONG_RUN.md). High-level competitive strength has not
 been demonstrated.

@@ -204,10 +204,17 @@ class PolicyPlayer(Player):
     `deterministic=True` for evaluation; `False` for self-play opponents,
     where sampled actions give the learner a varied opponent and stop a
     single deterministic line from being farmed.
+
+    `damage_check=True` lets the damage calculator pick among the policy's
+    favourite attacks (damage_check.py); joint-action policies only.
     """
 
-    def __init__(self, policy=None, deterministic: bool = True, **kwargs) -> None:
+    def __init__(self, policy=None, deterministic: bool = True, damage_check: bool = False,
+                 **kwargs) -> None:
         super().__init__(**kwargs)
+        if damage_check and policy is not None and not isinstance(policy.action_space, Discrete):
+            raise ValueError("damage_check needs a joint-action policy")
+        self._damage_check = damage_check
         self._policy = policy
         self._deterministic = deterministic
         self._pending_policy = None
@@ -254,10 +261,14 @@ class PolicyPlayer(Player):
         observation = embed_for_policy(self._policy, battle)
         action_mask = np.array(VGCDoublesEnv.get_action_mask(battle), dtype=bool)
         if isinstance(self._policy.action_space, Discrete):
+            mask = joint_mask(action_mask)
             action, _ = self._policy.predict(
-                observation, deterministic=self._deterministic,
-                action_masks=joint_mask(action_mask),
+                observation, deterministic=self._deterministic, action_masks=mask,
             )
+            if self._damage_check and not any(battle.force_switch):
+                from showdown_vgc_agent.damage_check import action_probabilities, checked_action
+                probs = action_probabilities(self._policy, observation, mask)
+                action, _ = checked_action(battle, probs, int(action))
             return VGCDoublesEnv.action_to_order(decode_action(action), battle, strict=True)
         action, _ = self._policy.predict(
             observation, deterministic=self._deterministic, action_masks=action_mask
