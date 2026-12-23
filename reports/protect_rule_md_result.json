@@ -1,0 +1,18 @@
+{
+  "control_wins": 432,
+  "treatment_wins": 439,
+  "battles_per_arm": 1000,
+  "difference": 0.007,
+  "difference_95": [
+    -0.0365,
+    0.0505
+  ],
+  "p_two_sided": 0.7522,
+  "passed": false,
+  "rule_counts": {
+    "move_turns": 7271,
+    "threatened_slots": 4064,
+    "forced_slots": 2871,
+    "calculator_failures": 0
+  }
+}

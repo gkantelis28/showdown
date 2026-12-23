@@ -111,6 +111,36 @@ of champion cases versus 59.5% for the opponent. These observations motivate
 examining joint targeting and protection decisions; they do not prove that
 simply using Protect more often or suppressing focused attacks will help.
 
+## Correction and M-D follow-up — December 22, 2026
+
+The protected-target gap above is **not evidence of worse targeting**. It mostly
+reflects how often each side uses Protect. Measured on the M-C recordings above
+and on 1,000 new M-D games (champion `models/md/carried.zip`, DamagePlayer,
+seed 1103, won 43.2%):
+
+| Metric | M-C policy / opponent | M-D policy / opponent |
+| --- | ---: | ---: |
+| Attack attempts with a protected target | 21.6% / 7.3% | 22.4% / 5.9% |
+| Protect-type moves as a share of selected moves | 4.6% / 15.9% | 4.4% / 15.8% |
+| Single-target attacks aimed at the only protecting foe | 57.5% / 56.1% | 55.4% / 55.8% |
+
+The last row counts turns where exactly one opposing Pokémon protected and both
+were alive. Both sides run into it about equally often. What differs is that
+DamagePlayer protects about 3.5 times as much. Whether the policy should Protect
+more is untested.
+
+Reproduce with `python scripts/protect_breakdown.py RUN_DIR`.
+
+### Forced-Protect experiment (M-D)
+
+`scripts/protect_rule.py` forced a protection move whenever a foe could knock
+a Pokemon out and it had not just protected. The rule raised the Protect share of
+moves from 4.4% to 24.5% and won 439/1,000 against the control's 432/1,000:
++0.7 points (95% interval -3.7 to +5.1, p = 0.75). It did not pass the
+[predeclared test](../reports/protect_rule_md_protocol.json)
+([result](../reports/protect_rule_md_result.json)). This rules out a large gain
+from this simple rule, not every smarter use of Protect.
+
 ## Decision and next work
 
 Retain the champion, its learned preview, and current training settings.

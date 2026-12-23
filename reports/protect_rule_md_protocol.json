@@ -1,0 +1,14 @@
+{
+  "written": "2026-12-22, before the rule arm was run",
+  "question": "Does forcing Protect on threatened Pokemon raise the M-D champion's win rate?",
+  "model": "models/md/carried.zip",
+  "format": "gen9championsvgc2026regmd",
+  "opponent": "damage",
+  "seed": 1103,
+  "battles_per_arm": 1000,
+  "control": "models/audit/protect_md_champion (already collected: 432/1000)",
+  "treatment": "scripts/protect_rule.py, trigger: a foe's maximum roll could knock the Pokemon out and protect_counter is 0",
+  "test": "unpaired two-proportion z test, two-sided",
+  "pass": "treatment wins more and p < 0.05",
+  "power_note": "about 80% power only for differences of roughly 6 points or more"
+}
