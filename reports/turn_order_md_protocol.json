@@ -1,0 +1,11 @@
+{
+  "written": "2026-12-22, before any turn-order benchmark",
+  "question": "Does adding turn order to the damage check raise the M-D champion's win rate?",
+  "model": "models/md/carried.zip",
+  "command": "play.py --vs damage --battles 1000 --seed 1103 --concurrency 4",
+  "control": "--damage-check (already collected: 481/1000, reports/md_damage_check_play.json)",
+  "treatment": "--turn-order (TARGET_SHARE 0.5, PREVENT_BONUS 0.25, chosen before any games, not tuned)",
+  "test": "unpaired two-proportion z test, two-sided",
+  "pass": "treatment wins more and p < 0.05",
+  "caveat": "scripted opponents almost never use speed control, so this cannot measure the Tailwind and Trick Room handling"
+}

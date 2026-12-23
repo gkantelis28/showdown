@@ -160,6 +160,17 @@ the other two were run afterwards as that protocol's generalization check
 ([results](../reports/damage_rerank_md_result.json)). All are scripted opponents.
 Five candidates is the only setting tried. Use it with `play.py --damage-check`.
 
+### Turn order in the check (M-D) - not shown to help
+
+`play.py --turn-order` adds who moves first (priority, Speed, Tailwind, Trick
+Room) to the damage check, and blocks a repeated Tailwind or a Trick Room that
+would end a favourable one. Against DamagePlayer, seed 1103, it won 497/1,000
+versus 481/1,000 for `--damage-check` alone: +1.6 points (95% interval
+-2.8 to +6.0, p = 0.47), so it did not pass the
+[predeclared test](../reports/turn_order_md_protocol.json). DamagePlayer almost
+never uses speed control, so the Tailwind and Trick Room rules are untested by
+this benchmark.
+
 ## Decision and next work
 
 Retain the champion, its learned preview, and current training settings.

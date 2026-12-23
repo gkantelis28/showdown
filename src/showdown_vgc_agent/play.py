@@ -127,7 +127,21 @@ async def main() -> None:
         help="Let the damage calculator pick among the model's five favorite "
         "move pairs (attack and target only). Applies to model_path, not the opponent.",
     )
+    parser.add_argument(
+        "--turn-order",
+        action="store_true",
+        help="--damage-check, also weighing who moves first and blocking wasted "
+        "Tailwind and Trick Room.",
+    )
+    parser.add_argument(
+        "--replays",
+        default=None,
+        help="Folder for HTML replays (default models/play/replays when you challenge "
+        "or ladder; off for benchmarks).",
+    )
     args = parser.parse_args()
+    if args.replays is None and not (args.vs or args.vs_model):
+        args.replays = "models/play/replays"
     if args.vs and args.vs_model:
         parser.error("choose --vs or --vs-model, not both")
     if args.battles < 1 or args.concurrency < 1:
@@ -144,6 +158,8 @@ async def main() -> None:
         policy=MaskablePPO.load(args.model_path).policy,
         deterministic=not args.stochastic,
         damage_check=args.damage_check,
+        turn_order=args.turn_order,
+        save_replays=args.replays or False,
         battle_format=BATTLE_FORMAT,
         team=team,
         server_configuration=server,
@@ -175,6 +191,11 @@ async def main() -> None:
         f"Won {won} / {finished} battles ({win_rate:.1%}, "
         f"95% CI {lo:.1%}-{hi:.1%})."
     )
+    if args.damage_check or args.turn_order:
+        from showdown_vgc_agent.damage_check import counts
+        print(f"Check changed {counts['changed']} of {counts['move_turns']} move turns.")
+    if args.replays:
+        print(f"Replays are in {Path(args.replays).resolve()}")
     if args.report:
         path = Path(args.report)
         path.parent.mkdir(parents=True, exist_ok=True)

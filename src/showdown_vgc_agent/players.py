@@ -207,11 +207,14 @@ class PolicyPlayer(Player):
 
     `damage_check=True` lets the damage calculator pick among the policy's
     favourite attacks (damage_check.py); joint-action policies only.
+    `turn_order=True` adds turn_order.py to that check (and implies it).
     """
 
     def __init__(self, policy=None, deterministic: bool = True, damage_check: bool = False,
-                 **kwargs) -> None:
+                 turn_order: bool = False, **kwargs) -> None:
         super().__init__(**kwargs)
+        damage_check = damage_check or turn_order
+        self._turn_order = turn_order
         if damage_check and policy is not None and not isinstance(policy.action_space, Discrete):
             raise ValueError("damage_check needs a joint-action policy")
         self._damage_check = damage_check
@@ -262,13 +265,16 @@ class PolicyPlayer(Player):
         action_mask = np.array(VGCDoublesEnv.get_action_mask(battle), dtype=bool)
         if isinstance(self._policy.action_space, Discrete):
             mask = joint_mask(action_mask)
+            if self._turn_order and not any(battle.force_switch):
+                from showdown_vgc_agent.turn_order import block_wasted
+                mask = block_wasted(battle, mask)
             action, _ = self._policy.predict(
                 observation, deterministic=self._deterministic, action_masks=mask,
             )
             if self._damage_check and not any(battle.force_switch):
                 from showdown_vgc_agent.damage_check import action_probabilities, checked_action
                 probs = action_probabilities(self._policy, observation, mask)
-                action, _ = checked_action(battle, probs, int(action))
+                action, _ = checked_action(battle, probs, int(action), self._turn_order)
             return VGCDoublesEnv.action_to_order(decode_action(action), battle, strict=True)
         action, _ = self._policy.predict(
             observation, deterministic=self._deterministic, action_masks=action_mask

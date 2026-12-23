@@ -1,0 +1,27 @@
+{
+  "model_path": "models/md/carried.zip",
+  "team": "pool:eval",
+  "battles": 1000,
+  "timeout": null,
+  "opponent_team": "pool:eval",
+  "report": "reports/md_turn_order_play.json",
+  "concurrency": 4,
+  "server_port": 8010,
+  "seed": 1103,
+  "ladder": false,
+  "vs": "damage",
+  "vs_model": null,
+  "stochastic": false,
+  "opponent_stochastic": false,
+  "damage_check": false,
+  "turn_order": true,
+  "replays": null,
+  "format": "gen9championsvgc2026regmd",
+  "wins": 497,
+  "finished": 1000,
+  "win_rate": 0.497,
+  "wilson_95": [
+    0.4660810695068221,
+    0.5279418918846964
+  ]
+}

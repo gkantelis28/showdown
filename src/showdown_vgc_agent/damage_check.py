@@ -7,15 +7,19 @@ the policy's first choice. Measured results: docs/LOSS_ANALYSIS.md.
 """
 from __future__ import annotations
 
+from collections import Counter
+
 import numpy as np
 import torch
 from poke_env.battle import DoubleBattle, MoveCategory, Target
 
-from showdown_vgc_agent import damage as D
+from showdown_vgc_agent import damage as D, turn_order as T
 from showdown_vgc_agent.joint_actions import decode_action
 from showdown_vgc_agent.players import DamagePlayer
 
 TOP_PAIRS = 5
+# Move turns checked, and how many the check changed (for play.py's summary).
+counts = Counter()
 
 
 class _Scorer:
@@ -49,7 +53,7 @@ def comparable(pair, first, mons) -> bool:
     return True
 
 
-def score(battle: DoubleBattle, pair) -> float:
+def score(battle: DoubleBattle, pair, turn_order: bool = False) -> float:
     """Expected damage and knock-outs of a pair's attacks; call inside filled_stats."""
     total, knocked_out = 0.0, set()
     for pos, action in enumerate(pair):
@@ -60,6 +64,8 @@ def score(battle: DoubleBattle, pair) -> float:
         value, kos = DamagePlayer._score(_Scorer, battle, mon, battle.active_pokemon[1 - pos],
                                          found[0], found[1], battle.opponent_active_pokemon,
                                          knocked_out, 0.0, D)
+        if turn_order:
+            value = T.adjust(battle, mon, found[0], value, kos - knocked_out)
         total += value
         knocked_out |= kos
     return total
@@ -72,14 +78,19 @@ def action_probabilities(policy, observation, mask) -> np.ndarray:
         return distribution.distribution.probs[0].cpu().numpy()
 
 
-def checked_action(battle: DoubleBattle, probs: np.ndarray, action: int) -> tuple[int, int]:
+def checked_action(battle: DoubleBattle, probs: np.ndarray, action: int,
+                   turn_order: bool = False) -> tuple[int, int]:
     """(joint action to play, number of comparable candidates) for a move turn."""
     pairs = {int(i): [int(a) for a in decode_action(i)]
              for i in np.argsort(-probs)[:TOP_PAIRS] if probs[i] > 0}
     first = [int(a) for a in decode_action(action)]
     options = [i for i, pair in pairs.items() if comparable(pair, first, battle.active_pokemon)]
+    counts["move_turns"] += 1
     if len(options) < 2:
         return int(action), len(options)
+    extra = {"turn_order": True} if turn_order else {}
     with D.filled_stats(battle):
         # max keeps the earliest (most preferred) option on ties.
-        return max(options, key=lambda i: score(battle, pairs[i])), len(options)
+        best = max(options, key=lambda i: score(battle, pairs[i], **extra))
+    counts["changed"] += best != action
+    return best, len(options)
