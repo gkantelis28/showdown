@@ -164,6 +164,7 @@ async def main() -> None:
     elif args.ladder:
         await player.ladder(args.battles)
     else:
+        print(f"Challenge {player.username} to {BATTLE_FORMAT} on port {args.server_port}.", flush=True)
         await player.accept_challenges(None, args.battles)
 
     finished = player.n_finished_battles
