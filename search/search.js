@@ -1,0 +1,345 @@
+// Two-turn search over a rebuilt battle.
+//
+// Each side's choices are narrowed to a few (always offering protection and a
+// switch), every pairing is played in the simulator, and a second turn is
+// searched from each result. Both players choose at once, so each turn is solved
+// as a zero-sum game and the answer is a mix of moves, not a single one.
+//
+// The position score counts Pokemon and HP left; it is not the trained network.
+'use strict';
+const path = require('path');
+const {Worker, isMainThread, parentPort} = require('worker_threads');
+const {Battle} = require('./rebuild');
+const SIM = path.join(__dirname, '..', 'vendor', 'pokemon-showdown', 'dist', 'sim');
+const {PRNG} = require(path.join(SIM, 'prng'));
+
+const PROTECTION = new Set(['protect', 'detect', 'spikyshield', 'kingsshield', 'banefulbunker',
+	'silktrap', 'burningbulwark']);
+const SINGLE = ['normal', 'any', 'adjacentFoe'];
+
+/** Load a copy of a battle, with its own dice. */
+function copy(snapshot, seed) {
+	const b = Battle.fromJSON(snapshot);
+	b.restart(() => {});
+	b.prng = new PRNG(`${seed & 0xffff},${(seed * 7 + 3) & 0xffff},${(seed * 13 + 5) & 0xffff},9`);
+	return b;
+}
+
+/** Rough share of the target's HP one hit removes; only used to narrow choices. */
+function estimate(battle, user, target, move) {
+	if (move.category === 'Status') return 0;
+	if (!battle.dex.getImmunity(move.type, target)) return 0;
+	let power = move.basePower || 80;
+	if (move.id === 'dragonenergy' || move.id === 'eruption' || move.id === 'waterspout') {
+		power = Math.max(1, 150 * user.hp / user.maxhp);
+	}
+	const physical = move.category === 'Physical';
+	const attack = user.getStat(physical ? 'atk' : 'spa', false, true);
+	const defense = target.getStat(physical ? 'def' : 'spd', false, true);
+	let damage = (22 * power * attack / defense) / 50 + 2;
+	if (user.hasType(move.type)) damage *= 1.5;
+	damage *= 2 ** battle.dex.getEffectiveness(move.type, target);
+	return damage / target.maxhp;
+}
+
+/** The most one foe could take from a Pokemon with a single hit. */
+function threat(battle, mon, foes) {
+	let worst = 0;
+	for (const foe of foes) {
+		for (const slot of foe.moveSlots) worst = Math.max(worst, estimate(battle, foe, mon, battle.dex.moves.get(slot.id)));
+	}
+	return Math.min(worst, 1.5);
+}
+
+/** Scored actions for one active slot, best first. */
+function slotActions(battle, id, s, width) {
+	const side = battle[id];
+	const req = side.activeRequest;
+	const mon = side.active[s];
+	const bench = side.pokemon.map((p, i) => [p, i]).filter(([p]) => !p.isActive && !p.fainted);
+	if (!mon || mon.fainted) return [{text: 'pass', score: 0}];
+	const foes = side.foe.active.filter(p => p && !p.fainted);
+	const data = req.active[s];
+	const mega = data.canMegaEvo ? ' mega' : '';
+	const danger = threat(battle, mon, foes);
+	const out = [];
+	data.moves.forEach((m, i) => {
+		if (m.disabled) return;
+		const move = battle.dex.moves.get(m.id);
+		const add = (aim, score, kind) => out.push({text: `move ${i + 1}${aim}${mega}`, score, kind});
+		if (PROTECTION.has(move.id)) {
+			add('', 0.3 + 0.4 * Math.min(danger, 1), 'protect');
+		} else if (move.category !== 'Status') {
+			const fake = move.id === 'fakeout' ? (mon.activeMoveActions ? -1 : 0.5) : 0;
+			if (SINGLE.includes(m.target)) {
+				for (const foe of foes) {
+					const hit = estimate(battle, mon, foe, move) * foe.maxhp / Math.max(1, foe.hp);
+					add(` ${foe.position + 1}`, Math.min(hit, 1) + (hit >= 1 ? 0.5 : 0) + fake);
+				}
+			} else {
+				add('', foes.reduce((t, f) => t + 0.75 * Math.min(1, estimate(battle, mon, f, move) * f.maxhp / Math.max(1, f.hp)), 0));
+			}
+		} else {
+			// Status moves: speed control matters most when it is not already up.
+			let score = 0.3;
+			if (move.id === 'tailwind') score = side.sideConditions.tailwind ? 0 : 0.7;
+			if (move.id === 'trickroom') score = 0.5;
+			if (SINGLE.includes(m.target)) {
+				for (const foe of foes) add(` ${foe.position + 1}`, score);
+			} else if (m.target === 'adjacentAlly') {
+				add(` -${2 - s}`, score);
+			} else if (m.target === 'adjacentAllyOrSelf') {
+				add(` -${s + 1}`, score);
+			} else {
+				add('', score);
+			}
+		}
+	});
+	if (!data.trapped) {
+		for (const [p, i] of bench) {
+			const safer = danger - threat(battle, p, foes);
+			out.push({text: `switch ${i + 1}`, score: 0.25 + 0.5 * safer, kind: 'switch'});
+		}
+	}
+	out.sort((a, b) => b.score - a.score);
+	const keep = out.slice(0, width);
+	// Never lose sight of protecting or leaving, however they score.
+	for (const kind of ['protect', 'switch']) {
+		const best = out.find(a => a.kind === kind);
+		if (best && !keep.includes(best)) keep.push(best);
+	}
+	return keep;
+}
+
+/** Up to `count` joint choices for a side, keeping protect and switch in each slot. */
+function candidates(battle, id, count) {
+	const side = battle[id];
+	if (!side.activeRequest || side.activeRequest.wait) return [''];
+	const slots = side.active.map((_, s) => slotActions(battle, id, s, 4));
+	const joint = [];
+	for (const a of slots[0]) {
+		for (const b of slots[1]) {
+			const [x, y] = [a.text.split(' '), b.text.split(' ')];
+			if (x[0] === 'switch' && y[0] === 'switch' && x[1] === y[1]) continue;
+			if (a.text.endsWith('mega') && b.text.endsWith('mega')) continue;
+			joint.push({text: `${a.text}, ${b.text}`, score: a.score + b.score, parts: [a, b]});
+		}
+	}
+	joint.sort((a, b) => b.score - a.score);
+	const keep = [];
+	for (const slot of [0, 1]) {
+		for (const kind of ['protect', 'switch']) {
+			const best = joint.find(j => j.parts[slot].kind === kind);
+			if (best && !keep.includes(best) && keep.length < count) keep.push(best);
+		}
+	}
+	for (const j of joint) if (keep.length < count && !keep.includes(j)) keep.push(j);
+	return keep.map(j => j.text);
+}
+
+/** How good a position is for `id`, from -1 (lost) to 1 (won). */
+function evaluate(battle, id) {
+	if (battle.ended) return battle.winner === battle[id].name ? 1 : battle.winner ? -1 : 0;
+	const worth = side => {
+		let total = 0;
+		for (const p of side.pokemon) {
+			if (p.fainted) continue;
+			let value = 0.4 + 0.6 * p.hp / p.maxhp;
+			if (p.status === 'slp' || p.status === 'frz') value -= 0.25;
+			else if (p.status) value -= 0.1;
+			if (p.isActive) for (const v of Object.values(p.boosts)) value += 0.03 * v;
+			total += value;
+		}
+		if (side.sideConditions.tailwind) total += 0.05 * side.sideConditions.tailwind.duration;
+		return total;
+	};
+	return Math.max(-0.95, Math.min(0.95, (worth(battle[id]) - worth(battle[id].foe)) / 4));
+}
+
+/** Choose both sides' actions and resolve the turn, including replacements. */
+function play(battle, id, mine, theirs) {
+	const foe = id === 'p1' ? 'p2' : 'p1';
+	if (mine && !battle[id].choose(mine)) return false;
+	if (theirs && !battle[foe].choose(theirs)) return false;
+	battle.commitChoices();
+	// Fainted or pivoting Pokemon: send in the healthiest of the rest.
+	for (let guard = 0; battle.requestState === 'switch' && !battle.ended && guard < 6; guard++) {
+		for (const side of battle.sides) {
+			const need = side.activeRequest?.forceSwitch;
+			if (!need) continue;
+			const bench = side.pokemon.map((p, i) => [p, i]).filter(([p]) => !p.isActive && !p.fainted)
+				.sort((a, b) => b[0].hp / b[0].maxhp - a[0].hp / a[0].maxhp);
+			const picks = need.map(n => (n && bench.length ? `switch ${bench.shift()[1] + 1}` : 'pass'));
+			if (!side.choose(picks.join(', '))) side.choose('default');
+		}
+		battle.commitChoices();
+	}
+	return true;
+}
+
+/** Solve a zero-sum matrix game (row player maximises) by regret matching. */
+function solve(matrix, rounds = 600) {
+	const rows = matrix.length, cols = matrix[0].length;
+	const regret = [new Float64Array(rows), new Float64Array(cols)];
+	const total = [new Float64Array(rows), new Float64Array(cols)];
+	const mix = r => {
+		const positive = Array.from(r, v => Math.max(0, v));
+		const sum = positive.reduce((a, b) => a + b, 0);
+		return positive.map(v => (sum ? v / sum : 1 / r.length));
+	};
+	for (let t = 0; t < rounds; t++) {
+		const p = mix(regret[0]), q = mix(regret[1]);
+		const u = matrix.map(row => row.reduce((s, v, j) => s + v * q[j], 0));
+		const w = q.map((_, j) => matrix.reduce((s, row, i) => s + row[j] * p[i], 0));
+		const value = u.reduce((s, v, i) => s + v * p[i], 0);
+		for (let i = 0; i < rows; i++) {
+			regret[0][i] = Math.max(0, regret[0][i] + u[i] - value);
+			total[0][i] += p[i];
+		}
+		for (let j = 0; j < cols; j++) {
+			regret[1][j] = Math.max(0, regret[1][j] + value - w[j]);
+			total[1][j] += q[j];
+		}
+	}
+	const average = x => Array.from(x, v => v / rounds);
+	const p = average(total[0]), q = average(total[1]);
+	const value = matrix.reduce((s, row, i) => s + p[i] * row.reduce((a, v, j) => a + v * q[j], 0), 0);
+	return {p, q, value};
+}
+
+/** Value of the next turn from a position: a small game of its own. */
+function nextTurn(battle, id, width, seed) {
+	if (battle.ended || battle.requestState !== 'move') return evaluate(battle, id);
+	const foe = id === 'p1' ? 'p2' : 'p1';
+	const mine = candidates(battle, id, width), theirs = candidates(battle, foe, width);
+	if (!mine.length || !theirs.length) return evaluate(battle, id);
+	const snapshot = JSON.stringify(battle.toJSON());
+	const matrix = mine.map(a => theirs.map((b, j) => {
+		const child = copy(snapshot, seed + j);
+		return play(child, id, a, b) ? evaluate(child, id) : -0.95;
+	}));
+	return solve(matrix, 200).value;
+}
+
+/** Play one pairing and score it, looking one turn further if deep. null: not allowed. */
+function line({snapshot, id, mine, theirs, dice, deep, width}) {
+	const child = copy(snapshot, dice);
+	if (!play(child, id, mine, theirs)) return null;
+	return deep ? nextTurn(child, id, width, dice + 11) : evaluate(child, id);
+}
+
+if (!isMainThread) parentPort.on('message', job => parentPort.postMessage(line(job)));
+
+const workers = [];
+/** Run jobs from `next` on count threads (or here) until it returns nothing. */
+async function run(next, done, count) {
+	if (!count) {
+		for (let item = next(); item; item = next()) done(item, line(item.job));
+		return;
+	}
+	while (workers.length < count) {
+		const worker = new Worker(__filename);
+		worker.unref();
+		workers.push(worker);
+	}
+	await Promise.all(workers.slice(0, count).map(worker => new Promise((resolve, reject) => {
+		let item = next();
+		if (!item) return resolve();
+		const stop = () => worker.removeAllListeners('message').removeAllListeners('error').unref();
+		worker.ref();
+		worker.on('error', reject);
+		worker.on('message', value => {
+			done(item, value);
+			item = next();
+			if (item) return worker.postMessage(item.job);
+			stop();
+			resolve();
+		});
+		worker.postMessage(item.job);
+	})));
+}
+
+/**
+ * Search from a rebuilt battle waiting for choices.
+ *
+ * @param battles one or more possible positions (e.g. guesses at hidden sets)
+ * @param options depth 1 or 2; budget in ms; width of each turn's choices
+ * @returns {choices: [{choice, probability, worst}], value, samples}
+ */
+async function search(battles, id,
+	{depth = 2, budget = 10000, width = 9, width2 = 4, seed = 1, extra = [], threads = 6} = {}) {
+	const start = Date.now();
+	const foe = id === 'p1' ? 'p2' : 'p1';
+	const mine = candidates(battles[0], id, width);
+	for (const choice of extra) if (!mine.includes(choice)) mine.push(choice);
+	const theirs = candidates(battles[0], foe, width);
+	const snapshots = battles.map(b => JSON.stringify(b.toJSON()));
+	const cells = mine.map(() => theirs.map(() => ({shallow: 0, n: 0, deep: 0, m: 0, dead: false})));
+	let samples = 0;
+
+	const item = (i, j, round, deep) => {
+		// The same dice for every pairing in a round, so they compare fairly.
+		const dice = seed * 1000 + round * 37;
+		const snapshot = snapshots[round % snapshots.length];
+		return {cell: cells[i][j], deep, job: {snapshot, id, mine: mine[i], theirs: theirs[j], dice, deep, width: width2}};
+	};
+	const record = ({cell, deep}, value) => {
+		if (value === null) {
+			cell.dead = true;
+			return;
+		}
+		samples++;
+		if (deep) {
+			cell.deep += value;
+			cell.m++;
+		} else {
+			cell.shallow += value;
+			cell.n++;
+		}
+	};
+	const matrix = () => cells.map(row => row.map(c => (
+		c.dead ? null : c.m ? c.deep / c.m : c.shallow / c.n)));
+	// A rejected choice of ours scores as lost, one of theirs as won.
+	const filled = () => {
+		const m = matrix();
+		const deadCol = theirs.map((_, j) => m.every(row => row[j] === null));
+		return m.map(row => row.map((v, j) => (v !== null ? v : deadCol[j] ? 0.95 : -0.95)));
+	};
+
+	const first = [];
+	for (let round = 0; round < 2; round++) {
+		mine.forEach((_, i) => theirs.forEach((_, j) => first.push(item(i, j, round, false))));
+	}
+	await run(() => first.shift(), record, threads);
+	// Then look further, likeliest pairings first, until the time is used.
+	let queue = [], round = 0;
+	await run(() => {
+		if (Date.now() - start >= budget) return null;
+		if (!queue.length) {
+			const {p, q} = solve(filled());
+			const order = [];
+			mine.forEach((_, i) => theirs.forEach((_, j) => {
+				if (!cells[i][j].dead) order.push([i, j, (p[i] + 0.05) * (q[j] + 0.05)]);
+			}));
+			order.sort((a, b) => b[2] - a[2]);
+			queue = order.map(([i, j]) => item(i, j, depth === 2 ? round : round + 2, depth === 2));
+			round++;
+		}
+		return queue.shift();
+	}, record, threads);
+	const values = filled();
+	const {p, value} = solve(values, 2000);
+	const choices = mine.map((choice, i) => ({choice, probability: p[i], worst: Math.min(...values[i])}))
+		.sort((a, b) => b.probability - a.probability);
+	return {choices, value, samples};
+}
+
+/** Draw one choice from the mix, ignoring slivers. */
+function pick(result, random = Math.random()) {
+	const usable = result.choices.filter(c => c.probability >= 0.1);
+	const list = usable.length ? usable : result.choices.slice(0, 1);
+	let left = random * list.reduce((s, c) => s + c.probability, 0);
+	return (list.find(c => (left -= c.probability) <= 0) || list[0]).choice;
+}
+
+module.exports = {search, pick, candidates, slotActions, evaluate, play, copy};
