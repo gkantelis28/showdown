@@ -187,6 +187,8 @@ async def main() -> None:
     player_class, extra = PolicyPlayer, {}
     if args.search:
         player_class, extra = SearchPlayer, {"search_ms": args.search_ms}
+        if args.replays:
+            extra["search_log"] = str(Path(args.replays) / "search_log.jsonl")
     if args.public:
         account = AccountConfiguration(os.environ["SHOWDOWN_USERNAME"], os.environ["SHOWDOWN_PASSWORD"])
         # The timer keeps an abandoned battle from hanging for either side.

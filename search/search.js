@@ -16,6 +16,8 @@ const {PRNG} = require(path.join(SIM, 'prng'));
 const PROTECTION = new Set(['protect', 'detect', 'spikyshield', 'kingsshield', 'banefulbunker',
 	'silktrap', 'burningbulwark']);
 const SINGLE = ['normal', 'any', 'adjacentFoe'];
+// First-turn pairings are each played with this many sets of dice.
+const DICE = 3;
 
 /** Load a copy of a battle, with its own dice. */
 function copy(snapshot, seed) {
@@ -222,6 +224,50 @@ function solve(matrices, rounds = 600) {
 	return {p, qs, value};
 }
 
+/**
+ * The average score of one pairing. A Protect used again right after the last
+ * one may fail; both outcomes are played and weighted by their real odds, so one
+ * lucky roll never makes it look safe. null: a choice was not allowed.
+ */
+function resolve(snapshot, id, mine, theirs, dice, score) {
+	const foe = id === 'p1' ? 'p2' : 'p1';
+	const first = copy(snapshot, dice);
+	const risky = [];
+	for (const [side, choice] of [[id, mine], [foe, theirs]]) {
+		(choice || '').split(', ').forEach((part, slot) => {
+			const [kind, move] = part.split(' ');
+			if (kind !== 'move') return;
+			const counter = first[side].active[slot]?.volatiles.stall?.counter;
+			if (counter > 1 && first.dex.moves.get(move).stallingMove) {
+				risky.push({side, slot, chance: 1 / counter});
+			}
+		});
+	}
+	let total = 0;
+	for (let mask = 0; mask < 2 ** risky.length; mask++) {
+		const child = mask ? copy(snapshot, dice) : first;
+		const forced = new Map();
+		let weight = 1;
+		risky.forEach(({side, slot, chance}, k) => {
+			const works = !!(mask & (1 << k));
+			forced.set(child[side].active[slot], works);
+			weight *= works ? chance : 1 - chance;
+		});
+		const roll = child.randomChance;
+		if (forced.size) {
+			child.randomChance = function (numerator, denominator) {
+				const holder = this.effect.id === 'stall' && this.effectState.target;
+				return forced.has(holder) ? forced.get(holder) : roll.call(this, numerator, denominator);
+			};
+		}
+		const allowed = play(child, id, mine, theirs);
+		if (forced.size) delete child.randomChance;
+		if (!allowed) return null;
+		total += weight * score(child);
+	}
+	return total;
+}
+
 /** Value of the next turn from a position: a small game of its own. */
 function nextTurn(battle, id, width, seed) {
 	if (battle.ended || battle.requestState !== 'move') return evaluate(battle, id);
@@ -229,18 +275,15 @@ function nextTurn(battle, id, width, seed) {
 	const mine = candidates(battle, id, width), theirs = candidates(battle, foe, width);
 	if (!mine.length || !theirs.length) return evaluate(battle, id);
 	const snapshot = JSON.stringify(battle.toJSON());
-	const matrix = mine.map(a => theirs.map((b, j) => {
-		const child = copy(snapshot, seed + j);
-		return play(child, id, a, b) ? evaluate(child, id) : -0.95;
-	}));
+	const matrix = mine.map(a => theirs.map((b, j) =>
+		resolve(snapshot, id, a, b, seed + j, child => evaluate(child, id)) ?? -0.95));
 	return solve([matrix], 200).value;
 }
 
 /** Play one pairing and score it, looking one turn further if deep. null: not allowed. */
 function line({snapshot, id, mine, theirs, dice, deep, width}) {
-	const child = copy(snapshot, dice);
-	if (!play(child, id, mine, theirs)) return null;
-	return deep ? nextTurn(child, id, width, dice + 11) : evaluate(child, id);
+	return resolve(snapshot, id, mine, theirs, dice,
+		child => (deep ? nextTurn(child, id, width, dice + 11) : evaluate(child, id)));
 }
 
 // A line the simulator crashes on is skipped (undefined), not scored.
@@ -303,7 +346,7 @@ async function search(battles, id,
 		theirs: candidates(battle, foe, width),
 	}));
 	for (const world of worlds) {
-		world.cells = mine.map(() => world.theirs.map(() => ({shallow: 0, n: 0, deep: 0, m: 0, dead: false})));
+		world.cells = mine.map(() => world.theirs.map(() => ({shallow: 0, n: 0, base: null, deep: 0, m: 0, dead: false})));
 	}
 	let samples = 0;
 
@@ -311,9 +354,9 @@ async function search(battles, id,
 		// The same dice for every pairing in a round, so they compare fairly.
 		const dice = seed * 1000 + round * 37;
 		const {snapshot, theirs, cells} = worlds[w];
-		return {cell: cells[i][j], deep, job: {snapshot, id, mine: mine[i], theirs: theirs[j], dice, deep, width: width2}};
+		return {cell: cells[i][j], deep, round, job: {snapshot, id, mine: mine[i], theirs: theirs[j], dice, deep, width: width2}};
 	};
-	const record = ({cell, deep}, value) => {
+	const record = ({cell, deep, round}, value) => {
 		if (value === undefined) return;
 		if (value === null) {
 			cell.dead = true;
@@ -326,22 +369,31 @@ async function search(battles, id,
 		} else {
 			cell.shallow += value;
 			cell.n++;
+			if (round === 0) cell.base = value;
 		}
+	};
+	// A deeper look plays the first turn with one set of dice, so it is corrected
+	// by how far those dice were from the average of all of them.
+	const score = c => {
+		const average = c.n ? c.shallow / c.n : 0;
+		return c.m ? c.deep / c.m + (average - (c.base ?? average)) / c.m : average;
 	};
 	// A rejected choice of ours scores as lost, one of theirs as won.
 	const matrices = () => worlds.map(({cells, theirs}) => {
 		const m = cells.map(row => row.map(c => (
-			c.dead ? null : c.m ? c.deep / c.m : c.n ? c.shallow / c.n : 0)));
+			c.dead ? null : score(c))));
 		const deadCol = theirs.map((_, j) => m.every(row => row[j] === null));
 		return m.map(row => row.map((v, j) => (v !== null ? v : deadCol[j] ? 0.95 : -0.95)));
 	});
 	const pairings = () => worlds.flatMap(({theirs}, w) =>
 		mine.flatMap((_, i) => theirs.map((_, j) => [w, i, j])));
 
-	const first = pairings().map(([w, i, j]) => item(w, i, j, 0, false));
+	const first = Array.from({length: DICE}, (_, round) =>
+		pairings().map(([w, i, j]) => item(w, i, j, round, false))).flat();
 	await run(() => first.shift(), record, threads);
 	// Then look further, likeliest pairings first, until the time is used.
-	let queue = [], round = 0;
+	// Deeper looks start on the first dice; further shallow ones need new dice.
+	let queue = [], round = depth === 2 ? 0 : DICE;
 	await run(() => {
 		if (Date.now() - start >= budget) return null;
 		if (!queue.length) {
@@ -349,7 +401,7 @@ async function search(battles, id,
 			const weight = ([w, i, j]) => (p[i] + 0.05) * (qs[w][j] + 0.05);
 			queue = pairings().filter(([w, i, j]) => !worlds[w].cells[i][j].dead)
 				.sort((a, b) => weight(b) - weight(a))
-				.map(([w, i, j]) => item(w, i, j, depth === 2 ? round : round + 1, depth === 2));
+				.map(([w, i, j]) => item(w, i, j, round, depth === 2));
 			round++;
 		}
 		return queue.shift();
@@ -371,4 +423,4 @@ function pick(result, random = Math.random()) {
 	return (list.find(c => (left -= c.probability) <= 0) || list[0]).choice;
 }
 
-module.exports = {search, pick, candidates, slotActions, evaluate, play, copy};
+module.exports = {resolve, search, pick, candidates, slotActions, evaluate, play, copy};

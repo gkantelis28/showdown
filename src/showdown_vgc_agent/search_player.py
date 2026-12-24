@@ -32,9 +32,12 @@ class _Choice(BattleOrder):
 
 
 class SearchPlayer(PolicyPlayer):
-    def __init__(self, *args, search_ms: int = 8000, **kwargs) -> None:
+    def __init__(self, *args, search_ms: int = 8000, search_log: str | None = None,
+                 **kwargs) -> None:
         super().__init__(*args, **kwargs)
         self._search_ms = search_ms
+        # What each turn's search saw and answered, so a bad move can be replayed.
+        self._log = Path(search_log) if search_log else None
         self._lines: dict[str, list[str]] = {}
         self._process = None
         self._teams: list[str] = []
@@ -88,6 +91,11 @@ class SearchPlayer(PolicyPlayer):
             }
             # One battle at a time, so the pipe is never shared.
             reply = await asyncio.get_running_loop().run_in_executor(None, self._ask, request)
+            if self._log:
+                self._log.parent.mkdir(parents=True, exist_ok=True)
+                with self._log.open("a", encoding="utf-8") as log:
+                    log.write(json.dumps({"battle": battle.battle_tag, "turn": battle.turn,
+                                          "request": request, "reply": reply}) + "\n")
             if reply.get("choice") and reply["turn"] == battle.turn:
                 self.search_counts["searched"] += 1
                 return _Choice(reply["choice"])
