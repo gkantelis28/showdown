@@ -66,7 +66,8 @@ function slotActions(battle, id, s, width) {
 	data.moves.forEach((m, i) => {
 		if (m.disabled) return;
 		const move = battle.dex.moves.get(m.id);
-		const add = (aim, score, kind) => out.push({text: `move ${i + 1}${aim}${mega}`, score, kind});
+		// Names, not slot numbers: guessed sets can list moves in any order.
+		const add = (aim, score, kind) => out.push({text: `move ${m.id}${aim}${mega}`, score, kind});
 		if (PROTECTION.has(move.id)) {
 			add('', 0.3 + 0.4 * Math.min(danger, 1), 'protect');
 		} else if (move.category !== 'Status') {
@@ -96,9 +97,9 @@ function slotActions(battle, id, s, width) {
 		}
 	});
 	if (!data.trapped) {
-		for (const [p, i] of bench) {
+		for (const [p] of bench) {
 			const safer = danger - threat(battle, p, foes);
-			out.push({text: `switch ${i + 1}`, score: 0.25 + 0.5 * safer, kind: 'switch'});
+			out.push({text: `switch ${p.name}`, score: 0.25 + 0.5 * safer, kind: 'switch'});
 		}
 	}
 	out.sort((a, b) => b.score - a.score);
@@ -120,7 +121,7 @@ function candidates(battle, id, count) {
 	for (const a of slots[0]) {
 		for (const b of slots[1]) {
 			const [x, y] = [a.text.split(' '), b.text.split(' ')];
-			if (x[0] === 'switch' && y[0] === 'switch' && x[1] === y[1]) continue;
+			if (x[0] === 'switch' && a.text === b.text) continue;
 			if (a.text.endsWith('mega') && b.text.endsWith('mega')) continue;
 			joint.push({text: `${a.text}, ${b.text}`, score: a.score + b.score, parts: [a, b]});
 		}
@@ -177,34 +178,48 @@ function play(battle, id, mine, theirs) {
 	return true;
 }
 
-/** Solve a zero-sum matrix game (row player maximises) by regret matching. */
-function solve(matrix, rounds = 600) {
-	const rows = matrix.length, cols = matrix[0].length;
-	const regret = [new Float64Array(rows), new Float64Array(cols)];
-	const total = [new Float64Array(rows), new Float64Array(cols)];
+/**
+ * Solve a zero-sum game (row player maximises) by regret matching. `matrices`
+ * are possible worlds with the same rows: the row player does not know which
+ * it is in and uses one mix; the column player does and uses one per world.
+ */
+function solve(matrices, rounds = 600) {
+	const rows = matrices[0].length;
 	const mix = r => {
 		const positive = Array.from(r, v => Math.max(0, v));
 		const sum = positive.reduce((a, b) => a + b, 0);
 		return positive.map(v => (sum ? v / sum : 1 / r.length));
 	};
+	const zeros = n => new Float64Array(n);
+	const regret = zeros(rows), total = zeros(rows);
+	const columns = matrices.map(m => ({regret: zeros(m[0].length), total: zeros(m[0].length)}));
 	for (let t = 0; t < rounds; t++) {
-		const p = mix(regret[0]), q = mix(regret[1]);
-		const u = matrix.map(row => row.reduce((s, v, j) => s + v * q[j], 0));
-		const w = q.map((_, j) => matrix.reduce((s, row, i) => s + row[j] * p[i], 0));
+		const p = mix(regret);
+		const qs = columns.map(c => mix(c.regret));
+		const u = zeros(rows);
+		matrices.forEach((m, w) => {
+			for (let i = 0; i < rows; i++) {
+				for (let j = 0; j < qs[w].length; j++) u[i] += m[i][j] * qs[w][j] / matrices.length;
+			}
+			const gain = qs[w].map((_, j) => m.reduce((s, row, i) => s + row[j] * p[i], 0));
+			const value = gain.reduce((s, v, j) => s + v * qs[w][j], 0);
+			for (let j = 0; j < qs[w].length; j++) {
+				columns[w].regret[j] = Math.max(0, columns[w].regret[j] + value - gain[j]);
+				columns[w].total[j] += qs[w][j];
+			}
+		});
 		const value = u.reduce((s, v, i) => s + v * p[i], 0);
 		for (let i = 0; i < rows; i++) {
-			regret[0][i] = Math.max(0, regret[0][i] + u[i] - value);
-			total[0][i] += p[i];
-		}
-		for (let j = 0; j < cols; j++) {
-			regret[1][j] = Math.max(0, regret[1][j] + value - w[j]);
-			total[1][j] += q[j];
+			regret[i] = Math.max(0, regret[i] + u[i] - value);
+			total[i] += p[i];
 		}
 	}
 	const average = x => Array.from(x, v => v / rounds);
-	const p = average(total[0]), q = average(total[1]);
-	const value = matrix.reduce((s, row, i) => s + p[i] * row.reduce((a, v, j) => a + v * q[j], 0), 0);
-	return {p, q, value};
+	const p = average(total);
+	const qs = columns.map(c => average(c.total));
+	const value = matrices.reduce((sum, m, w) => sum + m.reduce((s, row, i) =>
+		s + p[i] * row.reduce((a, v, j) => a + v * qs[w][j], 0), 0), 0) / matrices.length;
+	return {p, qs, value};
 }
 
 /** Value of the next turn from a position: a small game of its own. */
@@ -218,7 +233,7 @@ function nextTurn(battle, id, width, seed) {
 		const child = copy(snapshot, seed + j);
 		return play(child, id, a, b) ? evaluate(child, id) : -0.95;
 	}));
-	return solve(matrix, 200).value;
+	return solve([matrix], 200).value;
 }
 
 /** Play one pairing and score it, looking one turn further if deep. null: not allowed. */
@@ -228,7 +243,18 @@ function line({snapshot, id, mine, theirs, dice, deep, width}) {
 	return deep ? nextTurn(child, id, width, dice + 11) : evaluate(child, id);
 }
 
-if (!isMainThread) parentPort.on('message', job => parentPort.postMessage(line(job)));
+// A line the simulator crashes on is skipped (undefined), not scored.
+if (!isMainThread) {
+	parentPort.on('message', job => {
+		let value;
+		try {
+			value = line(job);
+		} catch {
+			value = undefined;
+		}
+		parentPort.postMessage(value);
+	});
+}
 
 const workers = [];
 /** Run jobs from `next` on count threads (or here) until it returns nothing. */
@@ -267,23 +293,28 @@ async function run(next, done, count) {
  * @returns {choices: [{choice, probability, worst}], value, samples}
  */
 async function search(battles, id,
-	{depth = 2, budget = 10000, width = 9, width2 = 4, seed = 1, extra = [], threads = 6} = {}) {
+	{depth = 2, budget = 10000, width = 9, width2 = 4, seed = 1, allowed = () => true, threads = 6} = {}) {
 	const start = Date.now();
 	const foe = id === 'p1' ? 'p2' : 'p1';
-	const mine = candidates(battles[0], id, width);
-	for (const choice of extra) if (!mine.includes(choice)) mine.push(choice);
-	const theirs = candidates(battles[0], foe, width);
-	const snapshots = battles.map(b => JSON.stringify(b.toJSON()));
-	const cells = mine.map(() => theirs.map(() => ({shallow: 0, n: 0, deep: 0, m: 0, dead: false})));
+	const mine = candidates(battles[0], id, width).filter(allowed);
+	if (!mine.length) throw new Error('no allowed choice');
+	const worlds = battles.map(battle => ({
+		snapshot: JSON.stringify(battle.toJSON()),
+		theirs: candidates(battle, foe, width),
+	}));
+	for (const world of worlds) {
+		world.cells = mine.map(() => world.theirs.map(() => ({shallow: 0, n: 0, deep: 0, m: 0, dead: false})));
+	}
 	let samples = 0;
 
-	const item = (i, j, round, deep) => {
+	const item = (w, i, j, round, deep) => {
 		// The same dice for every pairing in a round, so they compare fairly.
 		const dice = seed * 1000 + round * 37;
-		const snapshot = snapshots[round % snapshots.length];
+		const {snapshot, theirs, cells} = worlds[w];
 		return {cell: cells[i][j], deep, job: {snapshot, id, mine: mine[i], theirs: theirs[j], dice, deep, width: width2}};
 	};
 	const record = ({cell, deep}, value) => {
+		if (value === undefined) return;
 		if (value === null) {
 			cell.dead = true;
 			return;
@@ -297,39 +328,37 @@ async function search(battles, id,
 			cell.n++;
 		}
 	};
-	const matrix = () => cells.map(row => row.map(c => (
-		c.dead ? null : c.m ? c.deep / c.m : c.shallow / c.n)));
 	// A rejected choice of ours scores as lost, one of theirs as won.
-	const filled = () => {
-		const m = matrix();
+	const matrices = () => worlds.map(({cells, theirs}) => {
+		const m = cells.map(row => row.map(c => (
+			c.dead ? null : c.m ? c.deep / c.m : c.n ? c.shallow / c.n : 0)));
 		const deadCol = theirs.map((_, j) => m.every(row => row[j] === null));
 		return m.map(row => row.map((v, j) => (v !== null ? v : deadCol[j] ? 0.95 : -0.95)));
-	};
+	});
+	const pairings = () => worlds.flatMap(({theirs}, w) =>
+		mine.flatMap((_, i) => theirs.map((_, j) => [w, i, j])));
 
-	const first = [];
-	for (let round = 0; round < 2; round++) {
-		mine.forEach((_, i) => theirs.forEach((_, j) => first.push(item(i, j, round, false))));
-	}
+	const first = pairings().map(([w, i, j]) => item(w, i, j, 0, false));
 	await run(() => first.shift(), record, threads);
 	// Then look further, likeliest pairings first, until the time is used.
 	let queue = [], round = 0;
 	await run(() => {
 		if (Date.now() - start >= budget) return null;
 		if (!queue.length) {
-			const {p, q} = solve(filled());
-			const order = [];
-			mine.forEach((_, i) => theirs.forEach((_, j) => {
-				if (!cells[i][j].dead) order.push([i, j, (p[i] + 0.05) * (q[j] + 0.05)]);
-			}));
-			order.sort((a, b) => b[2] - a[2]);
-			queue = order.map(([i, j]) => item(i, j, depth === 2 ? round : round + 2, depth === 2));
+			const {p, qs} = solve(matrices());
+			const weight = ([w, i, j]) => (p[i] + 0.05) * (qs[w][j] + 0.05);
+			queue = pairings().filter(([w, i, j]) => !worlds[w].cells[i][j].dead)
+				.sort((a, b) => weight(b) - weight(a))
+				.map(([w, i, j]) => item(w, i, j, depth === 2 ? round : round + 1, depth === 2));
 			round++;
 		}
 		return queue.shift();
 	}, record, threads);
-	const values = filled();
+
+	const values = matrices();
 	const {p, value} = solve(values, 2000);
-	const choices = mine.map((choice, i) => ({choice, probability: p[i], worst: Math.min(...values[i])}))
+	const choices = mine.map((choice, i) => (
+		{choice, probability: p[i], worst: Math.min(...values.map(m => Math.min(...m[i])))}))
 		.sort((a, b) => b.probability - a.probability);
 	return {choices, value, samples};
 }

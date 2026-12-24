@@ -20,10 +20,10 @@ const budget = Number(process.env.BUDGET || 10000);
 function describe(battle, text) {
 	return text.split(', ').map((part, slot) => {
 		const mon = battle.p2.active[slot];
-		const [kind, number, aim] = part.split(' ');
+		const [kind, name, aim] = part.split(' ');
 		if (kind === 'pass') return 'pass';
-		if (kind === 'switch') return `${mon.name} -> ${battle.p2.pokemon[number - 1].name}`;
-		const move = battle.dex.moves.get(mon.moveSlots[number - 1].id).name;
+		if (kind === 'switch') return `${mon.name} -> ${part.slice(7)}`;
+		const move = battle.dex.moves.get(name).name;
 		const target = aim && aim !== 'mega' ? (aim > 0 ? battle.p1.active[aim - 1] : battle.p2.active[-aim - 1]) : null;
 		return `${mon.name} ${move}${target ? ` on ${target.name}` : ''}`;
 	}).join(' + ');
@@ -49,7 +49,7 @@ for (const item of wanted.split(',')) {
 		let safe = 0;
 		for (const c of result.choices) {
 			const part = c.choice.split(', ')[heatran];
-			const id = part.startsWith('move') ? battle.p2.active[heatran].moveSlots[part.split(' ')[1] - 1].id : 'switch';
+			const id = part.startsWith('move') ? part.split(' ')[1] : 'switch';
 			if (id === 'protect' || id === 'switch') safe += c.probability;
 		}
 		console.log(`run ${run}: score ${result.value.toFixed(2)}, ${result.samples} lines, ` +

@@ -27,14 +27,17 @@ import argparse
 import asyncio
 import math
 import json
+import os
 from pathlib import Path
 
 from sb3_contrib import MaskablePPO
 
 from poke_env.ps_client import AccountConfiguration
+from poke_env.ps_client.server_configuration import ShowdownServerConfiguration
 
 from showdown_vgc_agent.config import BATTLE_FORMAT
 from showdown_vgc_agent.players import OPPONENTS, PolicyPlayer
+from showdown_vgc_agent.search_player import SearchPlayer
 from showdown_vgc_agent.team_pool import RandomPoolTeambuilder
 from showdown_vgc_agent.patches import apply_poke_env_patches
 from showdown_vgc_agent.vec_env import build_team, localhost_server
@@ -134,6 +137,25 @@ async def main() -> None:
         "Tailwind and Trick Room.",
     )
     parser.add_argument(
+        "--search",
+        action="store_true",
+        help="Play move turns with the two-turn search (search/); one battle at a time.",
+    )
+    parser.add_argument("--search-ms", type=int, default=8000,
+                        help="Thinking time per turn for --search (default 8000).")
+    parser.add_argument(
+        "--public",
+        action="store_true",
+        help="With --ladder: the real Showdown ladder. Needs --registered-bot and the "
+        "SHOWDOWN_USERNAME and SHOWDOWN_PASSWORD environment variables.",
+    )
+    parser.add_argument(
+        "--registered-bot",
+        action="store_true",
+        help="Confirms Showdown staff have registered this account as a bot "
+        "(mandatory there: in chat, /ht > Something else > I want to register my bot).",
+    )
+    parser.add_argument(
         "--replays",
         default=None,
         help="Folder for HTML replays (default models/play/replays when you challenge "
@@ -146,15 +168,35 @@ async def main() -> None:
         parser.error("choose --vs or --vs-model, not both")
     if args.battles < 1 or args.concurrency < 1:
         parser.error("battles and concurrency must be positive")
+    if args.public:
+        if not args.ladder or args.vs or args.vs_model:
+            parser.error("--public is only for --ladder")
+        if not args.registered_bot:
+            parser.error("Showdown bans unregistered bots. Register the account first "
+                         "(/ht in chat), then pass --registered-bot.")
+        if not (os.environ.get("SHOWDOWN_USERNAME") and os.environ.get("SHOWDOWN_PASSWORD")):
+            parser.error("set SHOWDOWN_USERNAME and SHOWDOWN_PASSWORD")
+    if args.search or args.public:
+        args.concurrency = 1
 
     apply_poke_env_patches()
     # Offset from the opponent's seed: sharing it would hand both sides
     # the same sequence and turn every benchmark battle into a mirror.
     team = build_team(args.team, seed=args.seed + 10_000)
     server = localhost_server(args.server_port)
-    player = PolicyPlayer(
+    player_class, extra = PolicyPlayer, {}
+    if args.search:
+        player_class, extra = SearchPlayer, {"search_ms": args.search_ms}
+    if args.public:
+        account = AccountConfiguration(os.environ["SHOWDOWN_USERNAME"], os.environ["SHOWDOWN_PASSWORD"])
+        # The timer keeps an abandoned battle from hanging for either side.
+        extra["start_timer_on_battle_start"] = True
+    else:
         # Random suffixes: concurrent benchmarks on one server must not share logins.
-        account_configuration=AccountConfiguration.generate("Policy", rand=True),
+        account = AccountConfiguration.generate("Policy", rand=True)
+    player = player_class(
+        account_configuration=account,
+        **extra,
         policy=MaskablePPO.load(args.model_path).policy,
         deterministic=not args.stochastic,
         damage_check=args.damage_check,
@@ -162,7 +204,7 @@ async def main() -> None:
         save_replays=args.replays or False,
         battle_format=BATTLE_FORMAT,
         team=team,
-        server_configuration=server,
+        server_configuration=ShowdownServerConfiguration if args.public else server,
         max_concurrent_battles=args.concurrency,
     )
 
@@ -194,6 +236,10 @@ async def main() -> None:
     if args.damage_check or args.turn_order:
         from showdown_vgc_agent.damage_check import counts
         print(f"Check changed {counts['changed']} of {counts['move_turns']} move turns.")
+    if args.search:
+        print(f"Search chose {player.search_counts['searched']} move turns, "
+              f"fell back to the network on {player.search_counts['fallback']}.")
+        player.close()
     if args.replays:
         print(f"Replays are in {Path(args.replays).resolve()}")
     if args.report:

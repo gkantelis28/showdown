@@ -44,6 +44,8 @@ class Tracker {
 		this.field = {weather: null, terrain: null, pseudo: {}};
 		this.megaUsed = {p1: false, p2: false};
 		this.unknown = new Set();
+		this.preview = {p1: [], p2: []};
+		this.request = null;
 	}
 
 	mon(ident) {
@@ -91,6 +93,12 @@ class Tracker {
 		const mon = /^p[12][ab]?: /.test(args[0] || '') ? this.mon(args[0]) : null;
 		const from = effectId(tag(args, 'from'));
 		switch (kind) {
+		case 'poke':
+			this.preview[args[0]].push(args[1].split(',')[0].replace('-*', ''));
+			break;
+		case 'request':
+			if (args[0]) this.request = JSON.parse(args.join('|'));
+			break;
 		case 'turn':
 			this.turn = parseInt(args[0]);
 			break;
@@ -218,10 +226,12 @@ class Tracker {
 			break;
 		}
 		case '-enditem':
+			mon.originalItem ??= toID(args[1]);
 			mon.item = '';
 			mon.lostItem = true;
 			break;
 		case '-item':
+			if (!from) mon.originalItem ??= toID(args[1]);
 			mon.item = toID(args[1]);
 			break;
 		case '-ability':
