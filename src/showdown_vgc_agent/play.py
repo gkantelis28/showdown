@@ -144,6 +144,12 @@ async def main() -> None:
     parser.add_argument("--search-ms", type=int, default=8000,
                         help="Thinking time per turn for --search (default 8000).")
     parser.add_argument(
+        "--memory",
+        default=None,
+        help="With --search: file of what past opponents showed, read for set guesses and "
+        "added to after each battle (default models/play/seen_sets.jsonl with --public).",
+    )
+    parser.add_argument(
         "--public",
         action="store_true",
         help="With --ladder: the real Showdown ladder. Needs --registered-bot and the "
@@ -178,6 +184,8 @@ async def main() -> None:
             parser.error("set SHOWDOWN_USERNAME and SHOWDOWN_PASSWORD")
     if args.search or args.public:
         args.concurrency = 1
+    if args.memory is None and args.public:
+        args.memory = "models/play/seen_sets.jsonl"
 
     apply_poke_env_patches()
     # Offset from the opponent's seed: sharing it would hand both sides
@@ -186,7 +194,7 @@ async def main() -> None:
     server = localhost_server(args.server_port)
     player_class, extra = PolicyPlayer, {}
     if args.search:
-        player_class, extra = SearchPlayer, {"search_ms": args.search_ms}
+        player_class, extra = SearchPlayer, {"search_ms": args.search_ms, "memory": args.memory}
         if args.replays:
             extra["search_log"] = str(Path(args.replays) / "search_log.jsonl")
     if args.public:

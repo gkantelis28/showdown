@@ -33,11 +33,13 @@ class _Choice(BattleOrder):
 
 class SearchPlayer(PolicyPlayer):
     def __init__(self, *args, search_ms: int = 8000, search_log: str | None = None,
-                 **kwargs) -> None:
+                 memory: str | None = None, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         self._search_ms = search_ms
         # What each turn's search saw and answered, so a bad move can be replayed.
         self._log = Path(search_log) if search_log else None
+        # What past opponents showed; the search's set guesses learn from it.
+        self._memory = str(Path(memory).resolve()) if memory else None
         self._lines: dict[str, list[str]] = {}
         self._process = None
         self._teams: list[str] = []
@@ -87,7 +89,7 @@ class SearchPlayer(PolicyPlayer):
             request = {
                 "role": battle.player_role, "teams": self._teams,
                 "lines": self._lines.get(battle.battle_tag, []), "budget": self._search_ms,
-                "seed": battle.turn + 1,
+                "seed": battle.turn + 1, "memory": self._memory,
             }
             # One battle at a time, so the pipe is never shared.
             reply = await asyncio.get_running_loop().run_in_executor(None, self._ask, request)
@@ -103,6 +105,22 @@ class SearchPlayer(PolicyPlayer):
             self.logger.warning("Search unavailable on turn %s: %s", battle.turn,
                                 reply.get("error", f"it saw turn {reply.get('turn')}"))
         return super().choose_move(battle)
+
+    def _battle_finished_callback(self, battle):
+        super()._battle_finished_callback(battle)
+        if not self._memory:
+            return
+        request = {"remember": True, "role": battle.player_role, "memory": self._memory,
+                   "teams": [], "lines": self._lines.pop(battle.battle_tag, [])}
+        # Its own process: a search for this battle may still hold the pipe.
+        try:
+            done = subprocess.run(["node", str(SERVER)], input=json.dumps(request) + "\n",
+                                  capture_output=True, encoding="utf-8", timeout=30)
+            reply = json.loads(done.stdout)
+        except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+            reply = {"error": str(error)}
+        if "remembered" not in reply:
+            self.logger.warning("Opponent not remembered: %s", reply.get("error"))
 
     def close(self) -> None:
         if self._process is not None:

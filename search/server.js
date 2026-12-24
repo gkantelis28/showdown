@@ -1,11 +1,13 @@
 // The agent's link to the search: one JSON request per line in, one reply out.
 //
 // Request: {role, teams (packed, any of which may be ours), lines (all battle
-// messages so far), budget, worlds}. Reply: {choice, turn, value, lines, mix} or {error}.
+// messages so far), budget, worlds, memory}. Reply: {choice, turn, value, lines, mix} or {error}.
+// After a battle, {remember: true, role, lines, memory} records what the opponent
+// showed in the memory file and replies {remembered}.
 'use strict';
 const readline = require('readline');
 const {Tracker, build, Teams, toID} = require('./rebuild');
-const {guessTeam} = require('./guess');
+const {guessTeam, recall, remember} = require('./guess');
 const {search, pick} = require('./search');
 const path = require('path');
 const {Dex} = require(path.join(__dirname, '..', 'vendor', 'pokemon-showdown', 'dist', 'sim', 'dex'));
@@ -38,10 +40,12 @@ function ourTeam(teams, request) {
 	return teams.map(named).find(fits);
 }
 
-async function answer({role, teams, lines, budget = 8000, worlds = 3, seed = 1}) {
+async function answer({role, teams, lines, budget = 8000, worlds = 3, seed = 1, memory, remember: learn}) {
 	const tracker = new Tracker();
 	for (const line of lines) tracker.feed(line);
 	const foe = role === 'p1' ? 'p2' : 'p1';
+	if (learn) return {remembered: remember(tracker, foe, memory)};
+	const past = recall(memory);
 	let state = seed;
 	const random = () => (state = (state * 48271) % 2147483647) / 2147483647;
 	const mine = ourTeam(teams, tracker.request);
@@ -52,7 +56,7 @@ async function answer({role, teams, lines, budget = 8000, worlds = 3, seed = 1})
 	let failure = 'no position';
 	for (let i = 0; i < worlds; i++) {
 		try {
-			const sets = {[role]: mine, [foe]: guessTeam(tracker, foe, random)};
+			const sets = {[role]: mine, [foe]: guessTeam(tracker, foe, random, past)};
 			battles.push(build(tracker, sets, brought, [seed, i, 13, 17]));
 		} catch (e) {
 			failure = e.message;
