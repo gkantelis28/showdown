@@ -18,6 +18,11 @@ const PROTECTION = new Set(['protect', 'detect', 'spikyshield', 'kingsshield', '
 const SINGLE = ['normal', 'any', 'adjacentFoe'];
 // First-turn pairings are each played with this many sets of dice.
 const DICE = 3;
+// The 'tempo' style. SPEED is what moving before one active foe is worth, in
+// the same units as a whole Pokemon (1.0); STALL is the score given up for each
+// Protect, since HP saved inside a two-turn look otherwise costs nothing.
+const SPEED = 0.12;
+const STALL = 0.04;
 
 /** Load a copy of a battle, with its own dice. */
 function copy(snapshot, seed) {
@@ -59,7 +64,7 @@ function slotActions(battle, id, s, width) {
 	const req = side.activeRequest;
 	const mon = side.active[s];
 	const bench = side.pokemon.map((p, i) => [p, i]).filter(([p]) => !p.isActive && !p.fainted);
-	if (!mon || mon.fainted) return [{text: 'pass', score: 0}];
+	if (!mon || mon.fainted || mon.volatiles.commanding) return [{text: 'pass', score: 0}];
 	const foes = side.foe.active.filter(p => p && !p.fainted);
 	const data = req.active[s];
 	const mega = data.canMegaEvo ? ' mega' : '';
@@ -140,8 +145,29 @@ function candidates(battle, id, count) {
 	return keep.map(j => j.text);
 }
 
+/** Speed as turn order sees it, without running any ability. */
+function speed(mon) {
+	const boost = mon.boosts.spe;
+	let value = mon.storedStats.spe * (boost > 0 ? (2 + boost) / 2 : 2 / (2 - boost));
+	if (mon.side.sideConditions.tailwind) value *= 2;
+	if (mon.status === 'par') value *= 0.5;
+	if (mon.item === 'choicescarf') value *= 1.5;
+	return value;
+}
+
+/** Active pairings where `id` moves first, less those where the foe does. */
+function initiative(battle, id) {
+	const alive = side => side.active.filter(p => p && !p.fainted && !p.volatiles.commanding);
+	const reverse = battle.field.pseudoWeather.trickroom ? -1 : 1;
+	let total = 0;
+	for (const mine of alive(battle[id])) {
+		for (const theirs of alive(battle[id].foe)) total += reverse * Math.sign(speed(mine) - speed(theirs));
+	}
+	return total;
+}
+
 /** How good a position is for `id`, from -1 (lost) to 1 (won). */
-function evaluate(battle, id) {
+function evaluate(battle, id, style = 'plain') {
 	if (battle.ended) return battle.winner === battle[id].name ? 1 : battle.winner ? -1 : 0;
 	const worth = side => {
 		let total = 0;
@@ -156,7 +182,9 @@ function evaluate(battle, id) {
 		if (side.sideConditions.tailwind) total += 0.05 * side.sideConditions.tailwind.duration;
 		return total;
 	};
-	return Math.max(-0.95, Math.min(0.95, (worth(battle[id]) - worth(battle[id].foe)) / 4));
+	let lead = worth(battle[id]) - worth(battle[id].foe);
+	if (style === 'tempo') lead += SPEED * initiative(battle, id);
+	return Math.max(-0.95, Math.min(0.95, lead / 4));
 }
 
 /** Choose both sides' actions and resolve the turn, including replacements. */
@@ -229,9 +257,14 @@ function solve(matrices, rounds = 600) {
  * one may fail; both outcomes are played and weighted by their real odds, so one
  * lucky roll never makes it look safe. null: a choice was not allowed.
  */
-function resolve(snapshot, id, mine, theirs, dice, score) {
+function resolve(snapshot, id, mine, theirs, dice, score, style = 'plain') {
 	const foe = id === 'p1' ? 'p2' : 'p1';
 	const first = copy(snapshot, dice);
+	const stalled = choice => (choice || '').split(', ').filter(part => {
+		const [kind, move] = part.split(' ');
+		return kind === 'move' && first.dex.moves.get(move).stallingMove;
+	}).length;
+	const cost = style === 'tempo' ? STALL * (stalled(mine) - stalled(theirs)) : 0;
 	const risky = [];
 	for (const [side, choice] of [[id, mine], [foe, theirs]]) {
 		(choice || '').split(', ').forEach((part, slot) => {
@@ -265,25 +298,25 @@ function resolve(snapshot, id, mine, theirs, dice, score) {
 		if (!allowed) return null;
 		total += weight * score(child);
 	}
-	return total;
+	return total - cost;
 }
 
 /** Value of the next turn from a position: a small game of its own. */
-function nextTurn(battle, id, width, seed) {
-	if (battle.ended || battle.requestState !== 'move') return evaluate(battle, id);
+function nextTurn(battle, id, width, seed, style) {
+	if (battle.ended || battle.requestState !== 'move') return evaluate(battle, id, style);
 	const foe = id === 'p1' ? 'p2' : 'p1';
 	const mine = candidates(battle, id, width), theirs = candidates(battle, foe, width);
-	if (!mine.length || !theirs.length) return evaluate(battle, id);
+	if (!mine.length || !theirs.length) return evaluate(battle, id, style);
 	const snapshot = JSON.stringify(battle.toJSON());
 	const matrix = mine.map(a => theirs.map((b, j) =>
-		resolve(snapshot, id, a, b, seed + j, child => evaluate(child, id)) ?? -0.95));
+		resolve(snapshot, id, a, b, seed + j, child => evaluate(child, id, style), style) ?? -0.95));
 	return solve([matrix], 200).value;
 }
 
 /** Play one pairing and score it, looking one turn further if deep. null: not allowed. */
-function line({snapshot, id, mine, theirs, dice, deep, width}) {
+function line({snapshot, id, mine, theirs, dice, deep, width, style}) {
 	return resolve(snapshot, id, mine, theirs, dice,
-		child => (deep ? nextTurn(child, id, width, dice + 11) : evaluate(child, id)));
+		child => (deep ? nextTurn(child, id, width, dice + 11, style) : evaluate(child, id, style)), style);
 }
 
 // A line the simulator crashes on is skipped (undefined), not scored.
@@ -336,7 +369,7 @@ async function run(next, done, count) {
  * @returns {choices: [{choice, probability, worst}], value, samples}
  */
 async function search(battles, id,
-	{depth = 2, budget = 10000, width = 9, width2 = 4, seed = 1, allowed = () => true, threads = 6} = {}) {
+	{depth = 2, budget = 10000, width = 9, width2 = 4, seed = 1, allowed = () => true, threads = 6, style = 'plain'} = {}) {
 	const start = Date.now();
 	const foe = id === 'p1' ? 'p2' : 'p1';
 	const mine = candidates(battles[0], id, width).filter(allowed);
@@ -354,7 +387,7 @@ async function search(battles, id,
 		// The same dice for every pairing in a round, so they compare fairly.
 		const dice = seed * 1000 + round * 37;
 		const {snapshot, theirs, cells} = worlds[w];
-		return {cell: cells[i][j], deep, round, job: {snapshot, id, mine: mine[i], theirs: theirs[j], dice, deep, width: width2}};
+		return {cell: cells[i][j], deep, round, job: {snapshot, id, mine: mine[i], theirs: theirs[j], dice, deep, width: width2, style}};
 	};
 	const record = ({cell, deep, round}, value) => {
 		if (value === undefined) return;
